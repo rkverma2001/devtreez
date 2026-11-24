@@ -117,7 +117,7 @@ export default function ChatWidget() {
                 <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
                   <p
                     className={`max-w-[85%] whitespace-pre-line px-4 py-2.5 rounded-2xl text-sm leading-relaxed ${
-                      m.role === "user" ? "bg-brand text-black rounded-br-sm" : "bg-white/5 border border-white/10 rounded-bl-sm"
+                      m.role === "user" ? "bg-brand text-on-brand rounded-br-sm" : "bg-white/5 border border-white/10 rounded-bl-sm"
                     }`}
                   >
                     {m.role === "assistant" ? <RichText text={m.text} onNavigate={() => setOpen(false)} /> : m.text}
@@ -155,7 +155,7 @@ export default function ChatWidget() {
                 aria-label="Message"
                 className="flex-1 min-w-0 bg-white/5 border border-white/10 rounded-full px-4 py-2.5 text-sm focus:outline-none focus:border-brand"
               />
-              <button type="submit" disabled={sending || !input.trim()} aria-label="Send" className="w-10 h-10 shrink-0 rounded-full bg-brand text-black flex items-center justify-center cursor-pointer disabled:opacity-50">
+              <button type="submit" disabled={sending || !input.trim()} aria-label="Send" className="w-10 h-10 shrink-0 rounded-full bg-brand text-on-brand flex items-center justify-center cursor-pointer disabled:opacity-50">
                 <Send size={16} />
               </button>
             </form>
@@ -171,7 +171,7 @@ export default function ChatWidget() {
         initial={{ scale: 0, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ delay: 1.5, type: "spring" }}
-        className="fixed z-[65] bottom-5 right-4 sm:right-6 w-14 h-14 rounded-full bg-gradient-to-br from-brand to-volt text-black flex items-center justify-center shadow-[0_0_30px_rgba(34,197,94,0.5)] hover:scale-105 transition-transform cursor-pointer"
+        className="fixed z-[65] bottom-5 right-4 sm:right-6 w-14 h-14 rounded-full bg-gradient-to-br from-brand to-volt text-on-brand flex items-center justify-center shadow-[0_0_30px_rgba(34,197,94,0.5)] hover:scale-105 transition-transform cursor-pointer"
       >
         {open ? <X size={24} /> : <MessageCircle size={24} />}
         {!open && <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-aqua border-2 border-ink animate-pulse" />}

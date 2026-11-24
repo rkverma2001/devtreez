@@ -70,7 +70,7 @@ export default function LiveAnalyticsDemo() {
         <button
           onClick={() => (forceSpike.current = true)}
           disabled={paused || data.length < 10}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-brand to-volt text-black text-sm font-semibold disabled:opacity-50 cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-brand hover:bg-volt text-on-brand text-sm font-semibold disabled:opacity-50 cursor-pointer"
         >
           <Zap size={16} /> Inject a spike
         </button>

@@ -115,7 +115,7 @@ export default function SupportCopilotDemo() {
                   </span>
                   <p
                     className={`max-w-[80%] px-4 py-2.5 rounded-2xl text-sm leading-relaxed ${
-                      m.from === "user" ? "bg-brand text-black rounded-tr-sm" : "bg-white/5 border border-white/10 rounded-tl-sm"
+                      m.from === "user" ? "bg-brand text-on-brand rounded-tr-sm" : "bg-white/5 border border-white/10 rounded-tl-sm"
                     }`}
                   >
                     {m.text}
@@ -163,7 +163,7 @@ export default function SupportCopilotDemo() {
               aria-label="Customer message"
               className="flex-1 min-w-0 bg-white/5 border border-white/10 rounded-full px-4 py-2 text-sm focus:outline-none focus:border-brand"
             />
-            <button type="submit" aria-label="Send" className="w-10 h-10 rounded-full bg-brand text-black flex items-center justify-center cursor-pointer hover:bg-volt transition-colors">
+            <button type="submit" aria-label="Send" className="w-10 h-10 rounded-full bg-brand text-on-brand flex items-center justify-center cursor-pointer hover:bg-volt transition-colors">
               <Send size={16} />
             </button>
           </form>

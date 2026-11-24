@@ -102,8 +102,7 @@ export default function HomePage() {
               <li key={step.title}>
                 <Reveal delay={i * 0.06} className="h-full">
                   <div className="h-full rounded-3xl border border-white/10 bg-surface p-6">
-                    <span className="text-xs font-semibold tabular-nums text-aqua">Step {i + 1}</span>
-                    <Icon className="mt-3 text-brand" aria-hidden="true" />
+                    <Icon className="text-brand" aria-hidden="true" />
                     <h3 className="mt-3 font-display text-lg font-semibold">{step.title}</h3>
                     <p className="mt-2 text-sm text-gray-300 leading-relaxed">{step.text}</p>
                   </div>

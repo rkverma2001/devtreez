@@ -6,12 +6,9 @@ export default function SectionHeading({ eyebrow, title, highlight, description,
 
   return (
     <Reveal className={`flex flex-col max-w-3xl ${alignment}`}>
-      <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-brand/30 bg-brand/10 text-brand text-xs font-semibold uppercase tracking-[0.2em]">
-        <span className="w-1.5 h-1.5 rounded-full bg-brand animate-pulse" />
-        {eyebrow}
-      </span>
+      <p className="text-brand text-xs sm:text-sm font-semibold uppercase tracking-[0.14em]">{eyebrow}</p>
 
-      <h2 className="mt-6 font-display text-4xl md:text-5xl lg:text-6xl font-bold leading-tight tracking-tight">
+      <h2 className="mt-3 font-display text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight tracking-tight">
         {title} <AnimatedUnderline>{highlight}</AnimatedUnderline>
       </h2>
 

@@ -219,7 +219,7 @@ export default function LeadForm({ variant = "full", formId = "contact", source 
       <button
         type="submit"
         disabled={status === "sending"}
-        className="sm:col-span-2 group min-h-12 flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-brand to-volt px-7 py-4 font-semibold text-black shadow-[0_0_30px_rgba(34,197,94,0.35)] transition-all cursor-pointer disabled:opacity-60 disabled:cursor-wait"
+        className="sm:col-span-2 group min-h-12 flex items-center justify-center gap-2 rounded-full bg-brand hover:bg-volt px-7 py-4 font-semibold text-on-brand transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-wait"
       >
         {status === "sending" ? (
           <>

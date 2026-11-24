@@ -36,7 +36,7 @@ export default function BillingToggle({ billing, onChange, location = "pricing" 
             onClick={() => choose(o.value)}
             onKeyDown={onKeyDown}
             className={`min-h-11 px-6 rounded-full text-sm font-semibold transition-colors cursor-pointer ${
-              billing === o.value ? "bg-brand text-black" : "text-gray-300 hover:text-white"
+              billing === o.value ? "bg-brand text-on-brand" : "text-gray-300 hover:text-white"
             }`}
           >
             {o.label}

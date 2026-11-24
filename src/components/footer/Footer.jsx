@@ -28,9 +28,7 @@ const groups = [
 
 const Footer = () => {
   return (
-    <footer className="relative bg-surface text-slate-300 border-t border-white/10 rounded-t-[2.5rem] pt-16 sm:pt-20 overflow-hidden">
-      <div aria-hidden="true" className="absolute -top-40 left-1/2 -translate-x-1/2 w-[700px] h-[300px] bg-brand/10 blur-[140px] pointer-events-none" />
-
+    <footer className="relative bg-surface text-slate-300 border-t border-white/10 pt-16 sm:pt-20">
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>
@@ -97,10 +95,6 @@ const Footer = () => {
           </nav>
         </div>
       </div>
-
-      <p aria-hidden="true" className="relative font-display font-bold text-outline text-center leading-none select-none text-[22vw] -mb-[4vw]">
-        devtreez
-      </p>
     </footer>
   );
 };

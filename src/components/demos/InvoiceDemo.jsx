@@ -143,7 +143,7 @@ export default function InvoiceDemo() {
           <button
             onClick={() => setStep(done ? 0 : 1)}
             disabled={step > 0 && !done}
-            className="mt-4 flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-gradient-to-r from-brand to-volt text-black font-semibold disabled:opacity-60 cursor-pointer"
+            className="mt-4 flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-brand hover:bg-volt text-on-brand font-semibold disabled:opacity-60 cursor-pointer"
           >
             {done ? <RotateCcw size={18} /> : <FileScan size={18} />}
             {done ? "Reset" : step > 0 ? "Extracting…" : "Extract with AI"}

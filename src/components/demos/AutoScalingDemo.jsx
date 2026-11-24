@@ -57,7 +57,7 @@ export default function AutoScalingDemo() {
             <button
               key={o.l}
               onClick={() => setAuto(o.v)}
-              className={`px-4 py-1.5 rounded-full cursor-pointer transition-colors ${auto === o.v ? "bg-brand text-black font-semibold" : "text-gray-300"}`}
+              className={`px-4 py-1.5 rounded-full cursor-pointer transition-colors ${auto === o.v ? "bg-brand text-on-brand font-semibold" : "text-gray-300"}`}
             >
               {o.l}
             </button>

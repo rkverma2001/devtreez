@@ -97,7 +97,7 @@ export default function HeroReel() {
                   {i === active && (
                     <span
                       key={`${active}-${playing}`}
-                      className="block h-full bg-gradient-to-r from-brand to-aqua origin-left animate-[progress_linear_forwards]"
+                      className="block h-full bg-brand origin-left animate-[progress_linear_forwards]"
                       style={{
                         animationDuration: `${SCENE_MS}ms`,
                         animationPlayState: playing && !reduced ? "running" : "paused",
@@ -106,10 +106,7 @@ export default function HeroReel() {
                   )}
                   {i < active && <span className="block h-full bg-white/50" />}
                 </span>
-                <span className="mt-3 flex items-baseline gap-2">
-                  <span className={`text-xs font-semibold tabular-nums ${i === active ? "text-brand" : "text-gray-400"}`}>
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
+                <span className="mt-3 block">
                   <span className={`font-display font-semibold transition-colors ${i === active ? "text-white" : "text-gray-400 group-hover:text-white"}`}>
                     {s.label}
                   </span>

@@ -10,7 +10,7 @@ export default function NotFoundPage() {
       highlight="Doesn't Exist"
       description="The page you're looking for has moved or never grew here."
     >
-      <Link to="/" className="inline-flex items-center gap-2 bg-brand hover:bg-volt text-black font-semibold px-7 py-3.5 rounded-full transition-colors">
+      <Link to="/" className="inline-flex items-center gap-2 bg-brand hover:bg-volt text-on-brand font-semibold px-7 py-3.5 rounded-full transition-colors">
         <ArrowLeft size={18} /> Back to home
       </Link>
     </PageHero>

@@ -32,9 +32,6 @@ export default function PageHero({ eyebrow, title, highlight, description, image
           <div className="absolute inset-0 bg-gradient-to-b from-ink/85 via-ink/75 to-ink" />
         </>
       )}
-      <div className="absolute inset-0 bg-grid pointer-events-none [mask-image:radial-gradient(ellipse_at_top,black_20%,transparent_70%)]" />
-      <div className="absolute -top-40 left-1/4 w-[500px] h-[500px] rounded-full bg-brand/20 blur-[140px] animate-blob" />
-      <div className="absolute -top-20 right-0 w-[420px] h-[420px] rounded-full bg-aqua/15 blur-[140px] animate-blob [animation-delay:-6s]" />
 
 
       <div className="relative max-w-5xl mx-auto px-6 lg:px-8 text-center">
@@ -42,9 +39,8 @@ export default function PageHero({ eyebrow, title, highlight, description, image
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
-          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-brand/30 bg-brand/10 text-brand text-[11px] sm:text-xs font-semibold uppercase tracking-[0.2em]"
+          className="inline-block text-brand text-xs sm:text-sm font-semibold uppercase tracking-[0.14em]"
         >
-          <span className="w-1.5 h-1.5 rounded-full bg-brand animate-pulse" />
           {eyebrow}
         </motion.span>
 

@@ -32,11 +32,11 @@ export default function PlanCards({ billing, location = "pricing", compact = fal
               key={plan.id}
               data-testid={`plan-${plan.id}`}
               className={`relative flex flex-col rounded-3xl border p-6 sm:p-7 ${
-                plan.featured ? "border-brand/60 bg-gradient-to-b from-brand/15 to-surface shadow-[0_0_40px_rgba(34,197,94,0.15)]" : "border-white/10 bg-surface"
+                plan.featured ? "border-brand/60 bg-surface ring-1 ring-brand/40" : "border-white/10 bg-surface"
               }`}
             >
               {plan.featured && (
-                <span className="absolute -top-3 left-6 rounded-full bg-brand px-3 py-1 text-xs font-bold text-black">Popular with growing teams</span>
+                <span className="absolute -top-3 left-6 rounded-full bg-brand px-3 py-1 text-xs font-bold text-on-brand">Popular with growing teams</span>
               )}
               <h3 className="font-display text-2xl font-bold">{plan.name}</h3>
               <p className="mt-2 text-sm text-gray-400 min-h-[3rem]">{plan.rows.bestFor}</p>
@@ -69,7 +69,7 @@ export default function PlanCards({ billing, location = "pricing", compact = fal
                 state={{ plan: plan.name }}
                 onClick={() => track("select_plan", { plan: plan.id, billing, location })}
                 className={`mt-7 min-h-11 inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition-colors ${
-                  plan.featured ? "bg-brand text-black hover:bg-volt" : "border border-white/15 hover:border-brand/60 hover:text-brand"
+                  plan.featured ? "bg-brand text-on-brand hover:bg-volt" : "border border-white/15 hover:border-brand/60 hover:text-brand"
                 }`}
               >
                 Choose after a free review <ArrowRight size={16} aria-hidden="true" />

@@ -6,8 +6,6 @@ import { demos } from "../components/demos";
 import Reveal from "../components/ui/Reveal";
 import Photo from "../components/ui/Photo";
 import TechLogo from "../components/ui/TechLogo";
-import AnimatedUnderline from "../components/ui/AnimatedUnderline";
-import HeadingBar from "../components/ui/HeadingBar";
 import ReviewCta from "../components/cta/ReviewCta";
 import NotFoundPage from "./NotFoundPage";
 
@@ -19,7 +17,6 @@ export default function ProjectDetailPage() {
   const project = projects[index];
   const prev = projects[(index - 1 + projects.length) % projects.length];
   const next = projects[(index + 1) % projects.length];
-  const Icon = project.icon;
   const Demo = demos[project.demo];
 
   return (
@@ -37,14 +34,13 @@ export default function ProjectDetailPage() {
         </motion.div>
         <div className="absolute inset-0 bg-gradient-to-r from-ink/95 via-ink/70 to-ink/10" />
         <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-ink to-transparent" />
-        <div className="absolute inset-0 bg-grid [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_80%)]" />
 
         <div className="relative max-w-7xl mx-auto px-6 lg:px-8">
           <Link to="/work" className="inline-flex min-h-11 items-center gap-2 text-sm text-gray-300 hover:text-white">
             <ArrowLeft size={16} aria-hidden="true" /> All work &amp; demos
           </Link>
 
-          <div className="mt-8 grid lg:grid-cols-[1fr_auto] gap-10 items-end">
+          <div className="mt-8">
             <div>
               <motion.span
                 initial={{ opacity: 0, y: 20 }}
@@ -78,15 +74,6 @@ export default function ProjectDetailPage() {
                 ))}
               </div>
             </div>
-
-            <motion.div
-              initial={{ opacity: 0, scale: 0.8, rotate: -10 }}
-              animate={{ opacity: 1, scale: 1, rotate: 0 }}
-              transition={{ duration: 0.9, delay: 0.2 }}
-              className="hidden lg:flex w-40 h-40 rounded-[2.5rem] bg-ink/60 backdrop-blur-md border border-white/20 items-center justify-center animate-float"
-            >
-              <Icon className="w-20 h-20" />
-            </motion.div>
           </div>
         </div>
       </section>
@@ -96,7 +83,7 @@ export default function ProjectDetailPage() {
         <Reveal>
           <span className="text-brand text-xs font-semibold uppercase tracking-[0.2em]">Try it yourself</span>
           <h2 className="mt-3 font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight">
-            Interactive <AnimatedUnderline>Demo</AnimatedUnderline>
+            Interactive demo
           </h2>
           <p className="mt-4 max-w-3xl text-gray-300" data-testid="demo-disclaimer">
             {project.label}: built in-house by Devtreez with simulated data to show the engineering approach. It is not a client project and shows no client results.
@@ -117,7 +104,6 @@ export default function ProjectDetailPage() {
             <div className="h-full rounded-3xl border border-white/10 bg-surface p-8">
               <CardIcon className="text-brand" />
               <h3 className="mt-4 font-display text-2xl font-semibold">{title}</h3>
-              <HeadingBar className="mt-3 w-12" />
               <p className="mt-3 text-gray-400 leading-relaxed">{text}</p>
             </div>
           </Reveal>
@@ -125,7 +111,6 @@ export default function ProjectDetailPage() {
         <Reveal delay={0.2} className="md:col-span-2">
           <div className="rounded-3xl border border-white/10 bg-surface p-8">
             <h3 className="font-display text-2xl font-semibold">Key features</h3>
-            <HeadingBar className="mt-3 w-12" />
             <ul className="mt-5 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {project.features.map((f) => (
                 <li key={f} className="flex items-start gap-2.5 text-gray-300">

@@ -6,6 +6,8 @@
   --color-brand: #22c55e;
   --color-volt: #b5f23d;
   --color-aqua: #22d3ee;
+  /* Text on brand-coloured buttons and chips. */
+  --color-on-brand: #04110a;
   /* Lifted from Tailwind's default so small grey text meets WCAG AA (4.5:1) on ink/surface. */
   --color-gray-500: #8b93a1;
 
@@ -13,31 +15,14 @@
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 
   --animate-marquee: marquee 40s linear infinite;
-  --animate-float: float 6s ease-in-out infinite;
-  --animate-blob: blob 14s ease-in-out infinite;
-  --animate-spin-slow: spin 30s linear infinite;
-  --animate-gradient: gradient 8s ease infinite;
 
   @keyframes marquee {
     from { transform: translateX(0); }
     to { transform: translateX(-50%); }
   }
-  @keyframes float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-18px); }
-  }
-  @keyframes blob {
-    0%, 100% { transform: translate(0, 0) scale(1); }
-    33% { transform: translate(60px, -40px) scale(1.1); }
-    66% { transform: translate(-40px, 30px) scale(0.95); }
-  }
   @keyframes progress {
     from { transform: scaleX(0); }
     to { transform: scaleX(1); }
-  }
-  @keyframes gradient {
-    0%, 100% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
   }
 }
 
@@ -46,13 +31,40 @@ html {
   color-scheme: dark;
 }
 
+/*
+ * Light theme. Components use the same Tailwind colour names in both themes; here the
+ * tokens are remapped (foreground "white" becomes near-black, "ink"/"surface" become light,
+ * accents get darker so text keeps WCAG AA contrast on white). The theme is chosen by the
+ * inline script in index.html (saved choice, else the system setting) before first paint.
+ */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-ink: #f4f6f5;
+  --color-surface: #ffffff;
+  --color-white: #0d1613;
+  --color-brand: #15803d;
+  --color-volt: #3f6212;
+  --color-aqua: #0e7490;
+  --color-on-brand: #ffffff;
+  --color-gray-100: #111a16;
+  --color-gray-200: #1c2622;
+  --color-gray-300: #34413b;
+  --color-gray-400: #4c5953;
+  --color-gray-500: #5f6b65;
+  --color-slate-300: #34413b;
+  --color-slate-400: #4c5953;
+  --color-slate-500: #5f6b65;
+  --color-red-300: #b91c1c;
+  --color-red-400: #c62828;
+}
+
 body {
   @apply bg-ink text-white font-sans antialiased;
 }
 
 /* Visible keyboard focus everywhere (mouse clicks don't show it). */
 :focus-visible {
-  outline: 2px solid var(--color-volt);
+  outline: 2px solid var(--color-brand);
   outline-offset: 3px;
   border-radius: 6px;
 }
@@ -70,42 +82,9 @@ body {
   }
 }
 
-.text-gradient {
-  background-image: linear-gradient(90deg, var(--color-brand), var(--color-volt), var(--color-aqua), var(--color-brand));
-  background-size: 300% 100%;
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
-  animation: var(--animate-gradient);
-}
-
-.bg-grid {
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-  background-size: 64px 64px;
-}
-
 .no-scrollbar {
   scrollbar-width: none;
 }
 .no-scrollbar::-webkit-scrollbar {
   display: none;
-}
-
-.text-outline {
-  color: transparent;
-  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.12);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  *,
-  ::before,
-  ::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-  }
 }

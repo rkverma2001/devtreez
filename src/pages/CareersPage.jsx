@@ -15,7 +15,7 @@ export default function CareersPage() {
       <a
         href={contactInfo.emailHref}
         onClick={() => track("email_click", { location: "careers" })}
-        className="inline-flex min-h-12 items-center gap-2 rounded-full bg-brand px-7 py-3.5 font-semibold text-black hover:bg-volt transition-colors"
+        className="inline-flex min-h-12 items-center gap-2 rounded-full bg-brand px-7 py-3.5 font-semibold text-on-brand hover:bg-volt transition-colors"
       >
         <Mail size={18} aria-hidden="true" /> {contactInfo.email}
       </a>

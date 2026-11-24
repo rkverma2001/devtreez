@@ -40,7 +40,7 @@ export default function ConsentBanner() {
         phone number or messages to analytics. See our <Link to="/cookies" className="text-brand underline underline-offset-2">cookie policy</Link>.
       </p>
       <div className="mt-3 sm:mt-4 flex flex-wrap gap-3">
-        <button type="button" onClick={() => choose("granted")} className="min-h-11 rounded-full bg-brand px-6 text-sm font-semibold text-black hover:bg-volt cursor-pointer">
+        <button type="button" onClick={() => choose("granted")} className="min-h-11 rounded-full bg-brand px-6 text-sm font-semibold text-on-brand hover:bg-volt cursor-pointer">
           Accept analytics
         </button>
         <button type="button" onClick={() => choose("denied")} className="min-h-11 rounded-full border border-white/20 px-6 text-sm font-semibold text-gray-200 hover:border-white/40 cursor-pointer">

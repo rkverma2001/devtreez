@@ -17,13 +17,11 @@ export default function HowItWorksPage() {
 
       <Section id="steps" eyebrow="The rhythm" title="Five steps, repeated every month.">
         <ol className="relative space-y-6 border-l border-white/10 pl-6 sm:pl-10">
-          {operatingSteps.map((step, i) => {
+          {operatingSteps.map((step) => {
             const Icon = step.icon;
             return (
               <li key={step.title} className="relative">
-                <span className="absolute -left-[2.35rem] sm:-left-[3.35rem] top-6 flex h-9 w-9 items-center justify-center rounded-full border border-brand/50 bg-ink text-sm font-bold text-brand">
-                  {i + 1}
-                </span>
+                <span aria-hidden="true" className="absolute -left-[1.95rem] sm:-left-[2.95rem] top-8 h-3 w-3 rounded-full border-2 border-brand bg-ink" />
                 <Reveal>
                   <div className="rounded-3xl border border-white/10 bg-surface p-6 sm:p-8">
                     <h3 className="flex items-center gap-3 font-display text-xl sm:text-2xl font-semibold">

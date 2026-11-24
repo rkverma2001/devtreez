@@ -129,7 +129,7 @@ export default function ImagingDemo() {
           <button
             onClick={status === "done" ? () => setStatus("idle") : run}
             disabled={status === "scanning"}
-            className="flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-gradient-to-r from-brand to-volt text-black font-semibold disabled:opacity-60 cursor-pointer"
+            className="flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-brand hover:bg-volt text-on-brand font-semibold disabled:opacity-60 cursor-pointer"
           >
             {status === "done" ? <RotateCcw size={18} /> : <ScanLine size={18} />}
             {status === "scanning" ? "Analysing…" : status === "done" ? "Reset" : "Run AI analysis"}

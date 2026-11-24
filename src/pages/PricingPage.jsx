@@ -35,7 +35,7 @@ export default function PricingPage() {
           <Link
             to={PRIMARY_CTA.to}
             onClick={() => track("book_review_click", { location: "pricing_hero" })}
-            className="min-h-12 inline-flex items-center justify-center gap-2 rounded-full bg-brand px-7 py-3.5 font-semibold text-black hover:bg-volt transition-colors"
+            className="min-h-12 inline-flex items-center justify-center gap-2 rounded-full bg-brand px-7 py-3.5 font-semibold text-on-brand hover:bg-volt transition-colors"
           >
             {PRIMARY_CTA.label} <ArrowRight size={18} aria-hidden="true" />
           </Link>

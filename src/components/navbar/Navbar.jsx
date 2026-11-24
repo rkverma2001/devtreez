@@ -4,6 +4,7 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
 import { navItems, PRIMARY_CTA } from "../../data/siteContent";
 import { track } from "../../lib/analytics";
+import ThemeToggle from "../theme/ThemeToggle";
 
 const linkClass = (isActive) =>
   `relative inline-flex min-h-11 items-center text-sm font-medium transition-colors duration-300 ${isActive ? "text-white" : "text-gray-300 hover:text-white"}`;
@@ -126,7 +127,7 @@ const Navbar = () => {
         <nav
           aria-label="Main"
           className={`backdrop-blur-xl border rounded-full pl-4 pr-2 sm:pl-5 lg:pl-7 flex items-center justify-between gap-4 transition-all duration-500 ${
-            scrolled ? "h-16 bg-ink/85 border-white/10 shadow-[0_10px_40px_rgba(0,0,0,0.6)]" : "h-[4.5rem] bg-ink/40 border-white/10"
+            scrolled ? "h-16 bg-ink/85 border-white/10 shadow-lg shadow-black/10" : "h-[4.5rem] bg-ink/40 border-white/10"
           }`}
         >
           <Link to="/" className="flex min-h-11 shrink-0 items-center gap-2.5" aria-label="Devtreez home">
@@ -149,7 +150,7 @@ const Navbar = () => {
                         {item.label}
                         <span
                           aria-hidden="true"
-                          className={`absolute bottom-1 left-0 h-[2px] bg-gradient-to-r from-brand to-aqua transition-all duration-300 ${isActive ? "w-full" : "w-0"}`}
+                          className={`absolute bottom-1 left-0 h-[2px] bg-brand transition-all duration-300 ${isActive ? "w-full" : "w-0"}`}
                         />
                       </>
                     )}
@@ -159,25 +160,28 @@ const Navbar = () => {
             ))}
           </ul>
 
-          <Link
-            to={PRIMARY_CTA.to}
-            onClick={ctaClick("nav")}
-            className="hidden xl:inline-flex min-h-11 shrink-0 items-center gap-2 bg-brand hover:bg-volt text-black text-sm font-semibold px-5 rounded-full transition-colors shadow-[0_0_25px_rgba(34,197,94,0.35)]"
-          >
-            {PRIMARY_CTA.label}
-          </Link>
+          <div className="flex items-center gap-1 sm:gap-2">
+            <ThemeToggle />
+            <Link
+              to={PRIMARY_CTA.to}
+              onClick={ctaClick("nav")}
+              className="hidden xl:inline-flex min-h-11 shrink-0 items-center gap-2 bg-brand hover:bg-volt text-on-brand text-sm font-semibold px-5 rounded-full transition-colors"
+            >
+              {PRIMARY_CTA.label}
+            </Link>
 
-          <button
-            ref={toggle}
-            type="button"
-            onClick={() => setMobileMenu((m) => !m)}
-            className="xl:hidden flex h-11 w-11 items-center justify-center rounded-full text-white hover:bg-white/10 cursor-pointer"
-            aria-label={mobileMenu ? "Close menu" : "Open menu"}
-            aria-expanded={mobileMenu}
-            aria-controls="mobile-menu"
-          >
-            {mobileMenu ? <X size={26} aria-hidden="true" /> : <Menu size={26} aria-hidden="true" />}
-          </button>
+            <button
+              ref={toggle}
+              type="button"
+              onClick={() => setMobileMenu((m) => !m)}
+              className="xl:hidden flex h-11 w-11 items-center justify-center rounded-full text-white hover:bg-white/10 cursor-pointer"
+              aria-label={mobileMenu ? "Close menu" : "Open menu"}
+              aria-expanded={mobileMenu}
+              aria-controls="mobile-menu"
+            >
+              {mobileMenu ? <X size={26} aria-hidden="true" /> : <Menu size={26} aria-hidden="true" />}
+            </button>
+          </div>
         </nav>
 
         <AnimatePresence>
@@ -238,7 +242,7 @@ const Navbar = () => {
               <Link
                 to={PRIMARY_CTA.to}
                 onClick={ctaClick("mobile_nav")}
-                className="mt-5 flex min-h-12 items-center justify-center text-center w-full bg-brand text-black font-semibold px-4 py-3 rounded-full"
+                className="mt-5 flex min-h-12 items-center justify-center text-center w-full bg-brand text-on-brand font-semibold px-4 py-3 rounded-full"
               >
                 {PRIMARY_CTA.label}
               </Link>

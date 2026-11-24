@@ -1,6 +1,6 @@
 import { Suspense, useEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
-import { MotionConfig, motion, useScroll } from "motion/react";
+import { MotionConfig } from "motion/react";
 import Navbar from "../navbar/Navbar";
 import Footer from "../footer/Footer";
 import Seo from "../../seo/Seo";
@@ -39,25 +39,17 @@ function ScrollManager() {
 }
 
 export default function Layout() {
-  const { scrollYProgress } = useScroll();
 
   return (
     <MotionConfig reducedMotion="user">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-brand focus:px-5 focus:py-3 focus:font-semibold focus:text-black"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-brand focus:px-5 focus:py-3 focus:font-semibold focus:text-on-brand"
       >
         Skip to main content
       </a>
       <ScrollManager />
       <Seo />
-
-      {/* Page scroll progress */}
-      <motion.div
-        aria-hidden="true"
-        style={{ scaleX: scrollYProgress }}
-        className="fixed top-0 left-0 right-0 h-[3px] origin-left bg-gradient-to-r from-brand via-volt to-aqua z-[60]"
-      />
 
       <Navbar />
 
