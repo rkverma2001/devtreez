@@ -39,7 +39,7 @@ function ScrollManager() {
 }
 
 export default function Layout() {
-  // The chat widget appears only when the API reports the chatbot is configured.
+  // The chat widget is always shown; it uses the AI assistant when the API has it configured.
   const siteConfig = useSiteConfig();
 
   return (
@@ -63,7 +63,7 @@ export default function Layout() {
       </main>
 
       <Footer />
-      {siteConfig?.chat && <ChatWidget />}
+      <ChatWidget aiEnabled={Boolean(siteConfig?.chat)} />
       <ConsentBanner />
     </MotionConfig>
   );

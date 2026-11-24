@@ -1,12 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
-import { Bot, Loader2, MessageCircle, RotateCcw, Send, X } from "lucide-react";
+import { Loader2, MessageCircle, RotateCcw, Send, X } from "lucide-react";
 import { api } from "../../lib/api";
+import { answerLocally } from "../../lib/chatAnswers";
 
 const STORAGE_KEY = "devtreez-chat";
-const GREETING = { role: "assistant", text: "Hi! I'm the devtreez assistant. Ask me about our AI, web, app and cloud services, or how to start a project." };
-const SUGGESTIONS = ["What services do you offer?", "Can you build an AI chatbot for us?", "How do we start a project?"];
+const GREETING = {
+  role: "assistant",
+  text: "Hi! I can answer questions about Devtreez plans and prices, what's included, compliance coordination, AI automation, or how to book a free Business Systems Review.",
+};
+const SUGGESTIONS = ["What do your plans cost?", "What's included in every plan?", "Do you file GST returns?", "How do I book a free review?"];
 
 const load = () => {
   try {
@@ -24,15 +28,18 @@ const save = (value) => {
   }
 };
 
-// Turn site paths the assistant mentions (e.g. /pricing) into links.
-const PAGES = "book-business-systems-review|pricing|solutions|how-it-works|who-we-help|work|contact|about";
+// Turn site paths in answers (e.g. /pricing, /solutions/crm-operations) into links.
+const PAGES = "book-business-systems-review|pricing|solutions(?:\\/[a-z-]+)?|how-it-works|who-we-help|work|contact|about|privacy";
 const PATH = new RegExp(`(\\/(?:${PAGES}))(?![\\w-])`);
 const IS_PATH = new RegExp(`^\\/(?:${PAGES})$`);
+const label = (path) =>
+  path === "/book-business-systems-review" ? "book a free review" : path.split("/").pop().replace(/-/g, " ");
+
 function RichText({ text, onNavigate }) {
   return text.split(PATH).map((part, i) =>
     IS_PATH.test(part) ? (
-      <Link key={i} to={part} onClick={onNavigate} className="text-brand underline underline-offset-2 hover:text-volt">
-        {part === "/book-business-systems-review" ? "book a free review" : part.slice(1).replace(/-/g, " ")}
+      <Link key={i} to={part} onClick={onNavigate} className="text-brand font-medium underline underline-offset-2 hover:text-volt">
+        {label(part)}
       </Link>
     ) : (
       <span key={i}>{part}</span>
@@ -40,14 +47,18 @@ function RichText({ text, onNavigate }) {
   );
 }
 
-export default function ChatWidget() {
+/**
+ * Website chat. With `aiEnabled` (the API has a Claude key) questions go to the AI assistant;
+ * otherwise, or if the AI is unreachable, it gives instant answers from the site's own content.
+ * Chat text is never sent to analytics.
+ */
+export default function ChatWidget({ aiEnabled = false }) {
   const [open, setOpen] = useState(false);
   // The panel is closed in the pre-rendered HTML, so restoring here can't cause a hydration mismatch.
   const [messages, setMessages] = useState(() => load()?.messages ?? [GREETING]);
   const [sessionId, setSessionId] = useState(() => load()?.sessionId ?? null);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
-  const [error, setError] = useState("");
   const listRef = useRef(null);
   const inputRef = useRef(null);
 
@@ -56,7 +67,14 @@ export default function ChatWidget() {
   }, [open]);
 
   useEffect(() => {
-    listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
+    if (!open) return;
+    const onKey = (e) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  useEffect(() => {
+    listRef.current?.scrollTo?.({ top: listRef.current.scrollHeight, behavior: "smooth" });
   }, [messages, sending, open]);
 
   const send = async (raw) => {
@@ -65,27 +83,34 @@ export default function ChatWidget() {
     const withUser = [...messages, { role: "user", text: message }];
     setMessages(withUser);
     setInput("");
-    setError("");
     setSending(true);
-    try {
-      const res = await api.post("/api/chat", { message, ...(sessionId && { sessionId }) });
-      const next = [...withUser, { role: "assistant", text: res.reply }];
-      setMessages(next);
-      setSessionId(res.sessionId);
-      save({ sessionId: res.sessionId, messages: next });
-    } catch (e) {
-      setError(e.message);
-      setMessages(messages);
-      setInput(message);
-    } finally {
-      setSending(false);
+
+    let reply;
+    let nextSession = sessionId;
+    if (aiEnabled) {
+      try {
+        const res = await api.post("/api/chat", { message, ...(sessionId && { sessionId }) });
+        reply = { role: "assistant", text: res.reply, source: "ai" };
+        nextSession = res.sessionId;
+      } catch {
+        // AI busy, asleep or unreachable: answer from the site's content instead of failing.
+        reply = { role: "assistant", text: answerLocally(message).text, source: "instant" };
+      }
+    } else {
+      await new Promise((r) => setTimeout(r, 350)); // a beat, so the answer doesn't feel jumpy
+      reply = { role: "assistant", text: answerLocally(message).text, source: "instant" };
     }
+
+    const next = [...withUser, reply];
+    setMessages(next);
+    setSessionId(nextSession);
+    save({ sessionId: nextSession, messages: next });
+    setSending(false);
   };
 
   const reset = () => {
     setMessages([GREETING]);
     setSessionId(null);
-    setError("");
     save(null);
   };
 
@@ -95,29 +120,35 @@ export default function ChatWidget() {
         {open && (
           <motion.div
             role="dialog"
-            aria-label="Chat with devtreez"
-            initial={{ opacity: 0, y: 20, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.96 }}
-            transition={{ duration: 0.25 }}
-            className="fixed z-[65] bottom-24 right-4 sm:right-6 w-[calc(100vw-2rem)] sm:w-[380px] h-[min(560px,calc(100svh-8rem))] flex flex-col rounded-3xl border border-white/10 bg-surface/95 backdrop-blur-xl shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)] overflow-hidden"
+            aria-label="Chat with Devtreez"
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 16 }}
+            transition={{ duration: 0.2 }}
+            className="fixed z-[65] bottom-24 right-3 sm:right-6 w-[calc(100vw-1.5rem)] sm:w-[390px] h-[min(580px,calc(100svh-8rem))] flex flex-col rounded-3xl border border-white/10 bg-surface shadow-2xl shadow-black/30 overflow-hidden"
           >
-            <div className="flex items-center gap-3 px-5 py-4 border-b border-white/10 bg-gradient-to-r from-brand/15 to-aqua/10">
-              <span className="w-9 h-9 rounded-full bg-brand/20 flex items-center justify-center"><Bot size={18} className="text-brand" /></span>
-              <div className="flex-1">
-                <p className="font-semibold leading-tight">devtreez assistant</p>
-                <p className="text-xs text-gray-400">AI-powered · usually instant</p>
+            <div className="flex items-center gap-3 px-5 py-4 border-b border-white/10">
+              <img src="/images/devtreez-logo.webp" alt="" width="36" height="36" className="h-9 w-9 object-contain" />
+              <div className="flex-1 min-w-0">
+                <p className="font-semibold leading-tight">Devtreez assistant</p>
+                <p className="text-xs text-gray-400">
+                  {aiEnabled ? "AI assistant · a person can take over any time" : "Instant answers · our team replies within one business day"}
+                </p>
               </div>
-              <button onClick={reset} aria-label="Start a new chat" title="New chat" className="text-gray-400 hover:text-white cursor-pointer"><RotateCcw size={16} /></button>
-              <button onClick={() => setOpen(false)} aria-label="Close chat" className="text-gray-400 hover:text-white cursor-pointer"><X size={20} /></button>
+              <button type="button" onClick={reset} aria-label="Start a new chat" title="New chat" className="flex h-11 w-11 items-center justify-center rounded-full text-gray-400 hover:bg-white/10 hover:text-white cursor-pointer">
+                <RotateCcw size={16} aria-hidden="true" />
+              </button>
+              <button type="button" onClick={() => setOpen(false)} aria-label="Close chat" className="flex h-11 w-11 items-center justify-center rounded-full text-gray-400 hover:bg-white/10 hover:text-white cursor-pointer">
+                <X size={20} aria-hidden="true" />
+              </button>
             </div>
 
             <div ref={listRef} className="flex-1 overflow-y-auto p-4 space-y-3" aria-live="polite">
               {messages.map((m, i) => (
                 <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
                   <p
-                    className={`max-w-[85%] whitespace-pre-line px-4 py-2.5 rounded-2xl text-sm leading-relaxed ${
-                      m.role === "user" ? "bg-brand text-on-brand rounded-br-sm" : "bg-white/5 border border-white/10 rounded-bl-sm"
+                    className={`max-w-[88%] whitespace-pre-line px-4 py-2.5 rounded-2xl text-sm leading-relaxed ${
+                      m.role === "user" ? "bg-brand text-on-brand rounded-br-sm" : "bg-white/5 border border-white/10 text-gray-200 rounded-bl-sm"
                     }`}
                   >
                     {m.role === "assistant" ? <RichText text={m.text} onNavigate={() => setOpen(false)} /> : m.text}
@@ -125,18 +156,24 @@ export default function ChatWidget() {
                 </div>
               ))}
               {sending && (
-                <p className="flex items-center gap-2 text-sm text-gray-400"><Loader2 size={14} className="animate-spin" /> Thinking…</p>
+                <p className="flex items-center gap-2 text-sm text-gray-400">
+                  <Loader2 size={14} className="animate-spin" aria-hidden="true" /> {aiEnabled ? "Thinking…" : "Looking that up…"}
+                </p>
               )}
               {messages.length === 1 && !sending && (
                 <div className="flex flex-wrap gap-2 pt-1">
                   {SUGGESTIONS.map((s) => (
-                    <button key={s} onClick={() => send(s)} className="px-3 py-1.5 rounded-full border border-white/10 text-xs text-gray-300 hover:border-brand/50 hover:text-brand cursor-pointer">
+                    <button
+                      key={s}
+                      type="button"
+                      onClick={() => send(s)}
+                      className="min-h-9 px-3 py-1.5 rounded-full border border-white/15 text-xs text-gray-200 hover:border-brand/60 hover:text-brand cursor-pointer"
+                    >
                       {s}
                     </button>
                   ))}
                 </div>
               )}
-              {error && <p role="alert" className="rounded-xl border border-red-400/40 bg-red-400/10 px-3 py-2 text-xs text-red-300">{error}</p>}
             </div>
 
             <form
@@ -146,36 +183,42 @@ export default function ChatWidget() {
               }}
               className="flex gap-2 p-3 border-t border-white/10"
             >
+              <label htmlFor="chat-input" className="sr-only">Your question</label>
               <input
+                id="chat-input"
                 ref={inputRef}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 maxLength={2000}
-                placeholder="Ask about services, timelines…"
-                aria-label="Message"
-                className="flex-1 min-w-0 bg-white/5 border border-white/10 rounded-full px-4 py-2.5 text-sm focus:outline-none focus:border-brand"
+                autoComplete="off"
+                placeholder="Ask about plans, prices, services…"
+                className="flex-1 min-w-0 min-h-11 bg-white/5 border border-white/15 rounded-full px-4 text-sm focus:outline-none focus:border-brand"
               />
-              <button type="submit" disabled={sending || !input.trim()} aria-label="Send" className="w-10 h-10 shrink-0 rounded-full bg-brand text-on-brand flex items-center justify-center cursor-pointer disabled:opacity-50">
-                <Send size={16} />
+              <button
+                type="submit"
+                disabled={sending || !input.trim()}
+                aria-label="Send"
+                className="h-11 w-11 shrink-0 rounded-full bg-brand text-on-brand flex items-center justify-center cursor-pointer hover:bg-volt disabled:opacity-50 disabled:cursor-default"
+              >
+                <Send size={16} aria-hidden="true" />
               </button>
             </form>
-            <p className="px-4 pb-3 -mt-1 text-[10px] text-gray-500 text-center">AI answers may be imperfect. For specifics, book a call with our team.</p>
+            <p className="px-4 pb-3 -mt-1 text-[11px] text-gray-400 text-center">
+              {aiEnabled ? "AI answers can be wrong. " : ""}Please don’t share passwords or payment details here.
+            </p>
           </motion.div>
         )}
       </AnimatePresence>
 
-      <motion.button
+      <button
+        type="button"
         onClick={() => setOpen((o) => !o)}
         aria-label={open ? "Close chat" : "Chat with us"}
         aria-expanded={open}
-        initial={{ scale: 0, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ delay: 1.5, type: "spring" }}
-        className="fixed z-[65] bottom-5 right-4 sm:right-6 w-14 h-14 rounded-full bg-gradient-to-br from-brand to-volt text-on-brand flex items-center justify-center shadow-[0_0_30px_rgba(34,197,94,0.5)] hover:scale-105 transition-transform cursor-pointer"
+        className="fixed z-[65] bottom-5 right-4 sm:right-6 h-14 w-14 rounded-full bg-brand text-on-brand flex items-center justify-center shadow-lg shadow-black/25 hover:bg-volt transition-colors cursor-pointer"
       >
-        {open ? <X size={24} /> : <MessageCircle size={24} />}
-        {!open && <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-aqua border-2 border-ink animate-pulse" />}
-      </motion.button>
+        {open ? <X size={24} aria-hidden="true" /> : <MessageCircle size={24} aria-hidden="true" />}
+      </button>
     </>
   );
 }
