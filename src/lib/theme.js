@@ -1,7 +1,7 @@
 // Light/dark theme. Dark is the default; the inline script in index.html applies a saved
 // choice before first paint; this module lets the toggle read and change it.
 export const THEME_KEY = "dtz-theme";
-const META_COLORS = { dark: "#05070a", light: "#f4f6f5" };
+const META_COLORS = { dark: "#05070a", light: "#ffffff" };
 
 export const getTheme = () =>
   typeof document === "undefined" ? "dark" : document.documentElement.dataset.theme === "light" ? "light" : "dark";

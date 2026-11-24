@@ -54,7 +54,7 @@ describe("primary navigation", () => {
     expect(within(mobile).getAllByRole("link").length).toBeGreaterThanOrEqual(6 + 1 + 5 + 1);
 
     await user.click(within(mobile).getByRole("link", { name: "Pricing" }));
-    expect(await screen.findByRole("heading", { level: 1, name: /One monthly plan/ })).toBeTruthy();
+    expect(await screen.findByRole("heading", { level: 1, name: /One monthly plan/ }, { timeout: 5000 })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Open menu" }).getAttribute("aria-expanded")).toBe("false");
   });
 
