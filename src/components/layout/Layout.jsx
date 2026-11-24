@@ -6,7 +6,7 @@ import Footer from "../footer/Footer";
 import Seo from "../../seo/Seo";
 import ChatWidget from "../chat/ChatWidget";
 import ConsentBanner from "../consent/ConsentBanner";
-import { apiEnabled } from "../../lib/api";
+import { useSiteConfig } from "../../lib/siteConfig";
 
 // Links pass the section to scroll to in navigation state (<Link state={{ scrollTo: "id" }}>),
 // so URLs stay clean (/services instead of /services#cloud-devops).
@@ -39,6 +39,8 @@ function ScrollManager() {
 }
 
 export default function Layout() {
+  // The chat widget appears only when the API reports the chatbot is configured.
+  const siteConfig = useSiteConfig();
 
   return (
     <MotionConfig reducedMotion="user">
@@ -61,7 +63,7 @@ export default function Layout() {
       </main>
 
       <Footer />
-      {apiEnabled && <ChatWidget />}
+      {siteConfig?.chat && <ChatWidget />}
       <ConsentBanner />
     </MotionConfig>
   );

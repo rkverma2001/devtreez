@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
 import { solutions } from "../../data/solutions";
@@ -37,6 +37,7 @@ export default function LeadForm({ variant = "full", formId = "contact", source 
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState("idle"); // idle | sending | success | error
   const [serverError, setServerError] = useState("");
+  const [slow, setSlow] = useState(false);
   const started = useRef(false);
   const formRef = useRef(null);
   const full = variant === "full";
@@ -47,6 +48,16 @@ export default function LeadForm({ variant = "full", formId = "contact", source 
     started.current = true;
     track("lead_form_start", { form_id: formId });
   };
+  // On a free-tier server the first request after a quiet spell can take a while; say so.
+  useEffect(() => {
+    if (status !== "sending") return;
+    const id = setTimeout(() => setSlow(true), 6000);
+    return () => {
+      clearTimeout(id);
+      setSlow(false);
+    };
+  }, [status]);
+
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
 
   const submit = async (e) => {
@@ -213,6 +224,12 @@ export default function LeadForm({ variant = "full", formId = "contact", source 
       {serverError && (
         <p id={`${formId}-server-error`} role="alert" className="sm:col-span-2 rounded-xl border border-red-400/40 bg-red-400/10 px-4 py-3 text-sm text-red-300">
           {serverError}
+        </p>
+      )}
+
+      {slow && (
+        <p role="status" className="sm:col-span-2 text-sm text-gray-300">
+          Still sending: our server is waking up, which can take up to a minute. Please keep this page open.
         </p>
       )}
 

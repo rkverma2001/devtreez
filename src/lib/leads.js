@@ -23,15 +23,21 @@ export async function submitLead(payload, { endpoint = leadEndpoint, fetchImpl =
     attribution: getAttribution(),
     page: typeof window !== "undefined" ? window.location.pathname : undefined,
   };
+  // Generous timeout: a free-tier API can take up to a minute to wake from sleep.
+  const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const timer = controller && setTimeout(() => controller.abort(), 90_000);
   let res;
   try {
     res = await fetchImpl(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify(body),
+      signal: controller?.signal,
     });
   } catch {
     throw new ApiError("We couldn’t reach our server. Please check your connection and try again.");
+  } finally {
+    if (timer) clearTimeout(timer);
   }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new ApiError(data.error ?? "Something went wrong. Please try again.", { status: res.status, fields: data.fields });
