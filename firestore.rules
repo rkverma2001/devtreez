@@ -1,0 +1,66 @@
+rules_version = '2';
+
+// Website enquiries. The public website may only CREATE a lead with the expected fields;
+// nobody can read, change or delete leads through the website. View them in the Firebase
+// console (Firestore Database > leads), which uses your Google account, not these rules.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function optString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function validAttribution(data) {
+      return !('attribution' in data) || (
+        data.attribution is map
+        && data.attribution.keys().hasOnly(['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'landingPage', 'referrer'])
+        && optString(data.attribution, 'utm_source', 300)
+        && optString(data.attribution, 'utm_medium', 300)
+        && optString(data.attribution, 'utm_campaign', 300)
+        && optString(data.attribution, 'utm_term', 300)
+        && optString(data.attribution, 'utm_content', 300)
+        && optString(data.attribution, 'landingPage', 300)
+        && optString(data.attribution, 'referrer', 300)
+      );
+    }
+
+    function validLead(data) {
+      return data.keys().hasOnly([
+          'name', 'email', 'phone', 'company', 'city', 'businessType', 'teamSize', 'needs', 'currentTools',
+          'planInterest', 'preferredReply', 'preferredTimes', 'message', 'consent', 'source', 'formId', 'page',
+          'attribution', 'status', 'createdAt'
+        ])
+        && data.keys().hasAll(['name', 'email', 'consent', 'source', 'status', 'createdAt'])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.email is string && data.email.size() <= 254 && data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$')
+        && data.consent == true
+        && data.status == 'new'
+        && data.createdAt == request.time
+        && data.source in ['contact', 'home', 'review-request', 'chat']
+        && optString(data, 'phone', 20)
+        && optString(data, 'company', 160)
+        && optString(data, 'city', 80)
+        && optString(data, 'businessType', 80)
+        && optString(data, 'teamSize', 40)
+        && optString(data, 'currentTools', 500)
+        && optString(data, 'planInterest', 60)
+        && optString(data, 'preferredTimes', 500)
+        && optString(data, 'message', 5000)
+        && optString(data, 'formId', 60)
+        && optString(data, 'page', 300)
+        && (!('preferredReply' in data) || data.preferredReply in ['email', 'phone', 'whatsapp'])
+        && (!('needs' in data) || (data.needs is list && data.needs.size() <= 6))
+        && validAttribution(data);
+    }
+
+    match /leads/{leadId} {
+      allow create: if validLead(request.resource.data);
+      allow read, update, delete: if false;
+    }
+
+    // Everything else is closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

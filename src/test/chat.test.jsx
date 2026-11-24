@@ -96,4 +96,25 @@ describe("chat widget", () => {
     await user.keyboard("{Escape}");
     await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull(), { timeout: 2000 });
   });
+
+  it("sends the visitor's chat question to the team with their contact details", async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ ok: true }), { status: 201 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const user = renderWidget({ aiEnabled: false });
+    await user.click(screen.getByRole("button", { name: "Chat with us" }));
+    await user.type(screen.getByLabelText("Your question"), "Can you migrate our Tally data?{Enter}");
+    await user.click(await screen.findByRole("button", { name: /Send my question to the team/ }));
+    await user.click(screen.getByRole("button", { name: /Send to the team/ }));
+    expect(screen.getByText("Please tell us your name.")).toBeTruthy();
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    await user.type(screen.getByLabelText("Your name"), "Asha Rao");
+    await user.type(screen.getByLabelText("Email"), "asha@example.com");
+    await user.click(screen.getByRole("checkbox"));
+    await user.click(screen.getByRole("button", { name: /Send to the team/ }));
+    expect(await screen.findByText(/Thanks, Asha\. Your message is with our team/)).toBeTruthy();
+    const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(body).toMatchObject({ name: "Asha Rao", email: "asha@example.com", source: "chat", consent: true, message: "Can you migrate our Tally data?" });
+    expect(fetchMock.mock.calls[0][0]).not.toMatch(/asha/i);
+  });
 });

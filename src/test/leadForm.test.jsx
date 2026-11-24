@@ -101,7 +101,7 @@ describe("lead form", () => {
     const user = setup();
     await fillValid(user);
     await user.click(screen.getByRole("button", { name: /Send enquiry/ }));
-    expect((await screen.findByRole("alert")).textContent).toMatch(/couldn’t reach our server/);
+    expect((await screen.findByRole("alert")).textContent).toMatch(/couldn’t send your message/);
     expect(screen.getByLabelText("Your name").value).toBe("Asha Rao");
   });
 

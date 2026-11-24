@@ -27,8 +27,10 @@ export function validateLead(form, { variant = "full" } = {}) {
   if (!form.name.trim()) e.name = "Please tell us your name.";
   if (!EMAIL.test(form.email.trim())) e.email = "Please enter a valid work email.";
   if (form.phone.trim() && !PHONE.test(form.phone.trim())) e.phone = "Please enter a valid mobile number, e.g. +91 98765 43210.";
-  if (!form.company.trim()) e.company = "Please tell us your company name.";
-  if (variant === "review") {
+  if (variant !== "chat" && !form.company.trim()) e.company = "Please tell us your company name.";
+  if (variant === "chat") {
+    if (form.message.trim().length < 2) e.message = "Type your question first.";
+  } else if (variant === "review") {
     if (form.preferredTimes.trim().length < 3) e.preferredTimes = "Tell us a few days and times that suit you.";
   } else if (form.message.trim().length < 10) {
     e.message = "A sentence or two about what’s getting in the way helps us prepare.";

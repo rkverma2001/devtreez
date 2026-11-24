@@ -12,7 +12,7 @@ const content = {
     sections: [
       [
         "What we collect",
-        "When you send an enquiry or request a Business Systems Review, we collect the details you enter: your name, work email, optional phone number, company, city, business type, team size, the help you need, current tools, your message, preferred reply method and preferred times. We also record which page you sent it from and, if you arrived from a campaign, the campaign source (UTM tags), landing page and referring website. These travel in the body of the request, never in a web address.",
+        "When you send an enquiry, request a Business Systems Review or send a question from the chat, we collect the details you enter: your name, work email, optional phone number, company, city, business type, team size, the help you need, current tools, your message, preferred reply method and preferred times. We also record which page you sent it from and, if you arrived from a campaign, the campaign source (UTM tags), landing page and referring website. These travel in the body of the request, never in a web address.",
       ],
       [
         "How we use it",
@@ -24,7 +24,7 @@ const content = {
       ],
       [
         "Sharing",
-        "We share data only with providers that help us run the business, such as hosting, email and our enquiry database, under appropriate confidentiality terms, or where the law requires it. If you ask us to involve an independent professional, we share only what that work needs and only with your agreement.",
+        "We share data only with providers that help us run the business, or where the law requires it. Enquiries are stored in Google Firebase (Cloud Firestore, Mumbai region) and delivered to our inbox by the email relay Web3Forms, which forwards them without keeping them. If you ask us to involve an independent professional, we share only what that work needs and only with your agreement.",
       ],
       [
         "Retention and your rights",

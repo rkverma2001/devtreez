@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
-import { Loader2, MessageCircle, RotateCcw, Send, X } from "lucide-react";
+import { Loader2, Mail, MessageCircle, RotateCcw, Send, X } from "lucide-react";
 import { api } from "../../lib/api";
 import { answerLocally } from "../../lib/chatAnswers";
+import { leadsEnabled } from "../../lib/leads";
+import ChatHandoff from "./ChatHandoff";
 
 const STORAGE_KEY = "devtreez-chat";
 const GREETING = {
@@ -59,6 +61,7 @@ export default function ChatWidget({ aiEnabled = false }) {
   const [sessionId, setSessionId] = useState(() => load()?.sessionId ?? null);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
+  const [handoff, setHandoff] = useState(false);
   const listRef = useRef(null);
   const inputRef = useRef(null);
 
@@ -75,7 +78,19 @@ export default function ChatWidget({ aiEnabled = false }) {
 
   useEffect(() => {
     listRef.current?.scrollTo?.({ top: listRef.current.scrollHeight, behavior: "smooth" });
-  }, [messages, sending, open]);
+  }, [messages, sending, open, handoff]);
+
+  const userQuestions = messages.filter((m) => m.role === "user").slice(-5).map((m) => m.text).join("\n\n");
+
+  const handedOff = (firstName) => {
+    const next = [
+      ...messages,
+      { role: "assistant", text: `Thanks, ${firstName}. Your message is with our team and we’ll reply by email within one business day.`, source: "handoff" },
+    ];
+    setMessages(next);
+    setHandoff(false);
+    save({ sessionId, messages: next });
+  };
 
   const send = async (raw) => {
     const message = raw.trim();
@@ -109,6 +124,7 @@ export default function ChatWidget({ aiEnabled = false }) {
   };
 
   const reset = () => {
+    setHandoff(false);
     setMessages([GREETING]);
     setSessionId(null);
     save(null);
@@ -159,6 +175,16 @@ export default function ChatWidget({ aiEnabled = false }) {
                 <p className="flex items-center gap-2 text-sm text-gray-400">
                   <Loader2 size={14} className="animate-spin" aria-hidden="true" /> {aiEnabled ? "Thinking…" : "Looking that up…"}
                 </p>
+              )}
+              {handoff && <ChatHandoff question={userQuestions} onSent={handedOff} onCancel={() => setHandoff(false)} />}
+              {leadsEnabled && !handoff && !sending && userQuestions && messages.at(-1)?.source !== "handoff" && (
+                <button
+                  type="button"
+                  onClick={() => setHandoff(true)}
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-brand/40 px-3 py-1.5 text-xs font-medium text-brand hover:bg-brand/10 cursor-pointer"
+                >
+                  <Mail size={14} aria-hidden="true" /> Send my question to the team
+                </button>
               )}
               {messages.length === 1 && !sending && (
                 <div className="flex flex-wrap gap-2 pt-1">
