@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { getHeadTags, getPageMeta } from "./meta";
+import { trackPageView } from "../lib/analytics";
 
 // Keeps <head> in sync on client-side navigation. The pre-rendered HTML already
 // contains the same tags for the first load (see scripts/prerender.mjs).
@@ -33,6 +34,9 @@ export default function Seo() {
     } else {
       ld?.remove();
     }
+
+    // Analytics page view after the title is set (only sent if the visitor accepted analytics).
+    trackPageView();
   }, [pathname]);
 
   return null;

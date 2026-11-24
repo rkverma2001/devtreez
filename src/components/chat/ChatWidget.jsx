@@ -24,14 +24,15 @@ const save = (value) => {
   }
 };
 
-// Turn site paths the assistant mentions (e.g. /book-meeting) into links.
-const PATH = /(\/(?:book-meeting|contact|services|projects|technologies|industries|about|careers))\b/;
-const IS_PATH = /^\/(?:book-meeting|contact|services|projects|technologies|industries|about|careers)$/;
+// Turn site paths the assistant mentions (e.g. /pricing) into links.
+const PAGES = "book-business-systems-review|pricing|solutions|how-it-works|who-we-help|work|contact|about";
+const PATH = new RegExp(`(\\/(?:${PAGES}))(?![\\w-])`);
+const IS_PATH = new RegExp(`^\\/(?:${PAGES})$`);
 function RichText({ text, onNavigate }) {
   return text.split(PATH).map((part, i) =>
     IS_PATH.test(part) ? (
       <Link key={i} to={part} onClick={onNavigate} className="text-brand underline underline-offset-2 hover:text-volt">
-        {part === "/book-meeting" ? "book a call" : part.slice(1)}
+        {part === "/book-business-systems-review" ? "book a free review" : part.slice(1).replace(/-/g, " ")}
       </Link>
     ) : (
       <span key={i}>{part}</span>

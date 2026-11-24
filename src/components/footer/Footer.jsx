@@ -1,131 +1,104 @@
-import { Facebook, Instagram, Linkedin, Twitter, Github, Mail, MapPin, Phone } from "lucide-react";
+import { Mail, MapPin, Phone } from "lucide-react";
 import { Link } from "react-router-dom";
-import { contactInfo, services } from "../../data/siteContent";
-import NewsletterForm from "./NewsletterForm";
+import { contactInfo, PRIMARY_CTA } from "../../data/siteContent";
+import { solutions } from "../../data/solutions";
+import { GA_ID, openConsentSettings, track } from "../../lib/analytics";
+
+const groups = [
+  { title: "Solutions", links: [...solutions.map((s) => [`/solutions/${s.slug}`, s.name]), ["/pricing", "Plans & pricing"]] },
+  {
+    title: "Company",
+    links: [
+      ["/about", "About"],
+      ["/how-it-works", "How it works"],
+      ["/who-we-help", "Who we help"],
+      ["/careers", "Careers"],
+      ["/contact", "Contact"],
+    ],
+  },
+  {
+    title: "Resources",
+    links: [
+      ["/work", "Work & demos"],
+      ["/technology-lab", "Technology lab"],
+      [PRIMARY_CTA.to, "Book a free review"],
+    ],
+  },
+];
 
 const Footer = () => {
   return (
-    <footer className="relative bg-surface text-slate-300 border-t border-white/10 rounded-t-[2.5rem] pt-20 overflow-hidden">
-      <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[700px] h-[300px] bg-brand/10 blur-[140px] pointer-events-none" />
+    <footer className="relative bg-surface text-slate-300 border-t border-white/10 rounded-t-[2.5rem] pt-16 sm:pt-20 overflow-hidden">
+      <div aria-hidden="true" className="absolute -top-40 left-1/2 -translate-x-1/2 w-[700px] h-[300px] bg-brand/10 blur-[140px] pointer-events-none" />
 
-      <div className="relative max-w-7xl mx-auto px-6 lg:px-10">
-
-        {/* Top Section */}
-        <div className="grid md:grid-cols-4 gap-12">
-
-          {/* Brand Section */}
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>
-            <h2 className="font-display text-2xl font-bold text-white">
+            <p className="font-display text-2xl font-bold text-white">
               dev<span className="text-brand">treez</span>
-            </h2>
-
-            <p className="mt-4 text-sm text-slate-400 leading-relaxed">
-              Building scalable digital products powered by AI, cloud, 
-              and cutting-edge engineering. We transform ideas into 
-              high-performance systems.
             </p>
-
-            {/* Contact details */}
-            <address className="not-italic mt-5 space-y-2 text-sm">
-              <a href={contactInfo.phoneHref} className="flex items-center gap-2.5 hover:text-brand transition-colors">
-                <Phone size={15} className="text-brand" /> {contactInfo.phone}
+            <p className="mt-4 text-sm text-slate-300 leading-relaxed">
+              One partner to set up, run and grow the business systems of growing Indian SMEs.
+            </p>
+            <address className="not-italic mt-5 space-y-1 text-sm">
+              <a href={contactInfo.phoneHref} onClick={() => track("phone_click", { location: "footer" })} className="flex min-h-11 items-center gap-2.5 hover:text-brand transition-colors">
+                <Phone size={15} className="text-brand" aria-hidden="true" /> {contactInfo.phone}
               </a>
-              <a href={contactInfo.emailHref} className="flex items-center gap-2.5 hover:text-brand transition-colors">
-                <Mail size={15} className="text-brand" /> {contactInfo.email}
+              <a href={contactInfo.emailHref} onClick={() => track("email_click", { location: "footer" })} className="flex min-h-11 items-center gap-2.5 hover:text-brand transition-colors">
+                <Mail size={15} className="text-brand" aria-hidden="true" /> {contactInfo.email}
               </a>
-              <p className="flex items-center gap-2.5">
-                <MapPin size={15} className="text-brand" /> {contactInfo.address}
+              <p className="flex min-h-11 items-center gap-2.5">
+                <MapPin size={15} className="text-brand" aria-hidden="true" /> {contactInfo.address}
               </p>
             </address>
-
-            {/* Social Icons */}
-            <div className="flex gap-3 mt-6">
-              {[Facebook, Twitter, Linkedin, Instagram, Github].map((Icon, i) => (
-                <a
-                  key={i}
-                  href="#"
-                  className="w-9 h-9 rounded-lg bg-white/5 border border-white/10 flex items-center 
-                             justify-center hover:bg-brand hover:text-black hover:border-brand 
-                             transition duration-300"
-                >
-                  <Icon className="w-4 h-4" />
-                </a>
-              ))}
-            </div>
           </div>
 
-          {/* Services */}
-          <div>
-            <h4 className="text-white font-semibold mb-4">Services</h4>
-            <ul className="space-y-3 text-sm">
-              {services.map((s) => (
-                <li key={s.slug}>
-                  <Link to="/services" state={{ scrollTo: s.slug }} className="hover:text-brand transition-colors">{s.title}</Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Company */}
-          <div>
-            <h4 className="text-white font-semibold mb-4">Company</h4>
-            <ul className="space-y-3 text-sm">
-              {[
-                ["/about", "About Us"],
-                ["/projects", "Projects"],
-                ["/technologies", "Technology Demos"],
-                ["/industries", "Industries"],
-                ["/careers", "Careers"],
-                ["/contact", "Contact"],
-              ].map(([to, label]) => (
-                <li key={to}>
-                  <Link to={to} className="hover:text-brand transition-colors">{label}</Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Newsletter */}
-          <div>
-            <h4 className="text-white font-semibold mb-4">
-              Stay Updated
-            </h4>
-
-            <p className="text-sm text-slate-400 mb-4">
-              Get insights on AI, technology trends, and product engineering.
-            </p>
-
-            <NewsletterForm />
-          </div>
-
+          {groups.map((g) => (
+            <nav key={g.title} aria-label={g.title}>
+              <h2 className="text-white font-semibold mb-3">{g.title}</h2>
+              <ul className="text-sm">
+                {g.links.map(([to, label]) => (
+                  <li key={to}>
+                    <Link to={to} className="flex min-h-11 items-center py-1 hover:text-brand transition-colors">
+                      {label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
         </div>
 
-        {/* Divider */}
         <div className="border-t border-white/10 mt-12" />
 
-        {/* Bottom Bar */}
-        <div className="py-6 flex flex-col md:flex-row 
-                        justify-between items-center text-xs text-slate-500">
-
-          <p>
-            © {new Date().getFullYear()} Devtreez Technologies. All rights reserved.
-          </p>
-
-          <div className="flex gap-6 mt-3 md:mt-0">
-            <Link to="/privacy">Privacy Policy</Link>
-            <Link to="/terms">Terms of Service</Link>
-            <Link to="/cookies">Cookie Policy</Link>
-          </div>
-
+        <div className="py-6 flex flex-col md:flex-row gap-3 justify-between md:items-center text-sm text-slate-400">
+          <p>© {new Date().getFullYear()} Devtreez. All rights reserved. Prices exclude GST and third-party charges.</p>
+          <nav aria-label="Legal">
+            <ul className="flex flex-wrap gap-x-6">
+              {[
+                ["/privacy", "Privacy"],
+                ["/terms", "Terms"],
+                ["/cookies", "Cookies"],
+              ].map(([to, label]) => (
+                <li key={to}>
+                  <Link to={to} className="inline-flex min-h-11 items-center hover:text-brand">
+                    {label}
+                  </Link>
+                </li>
+              ))}
+              {GA_ID && (
+                <li>
+                  <button type="button" onClick={openConsentSettings} className="inline-flex min-h-11 items-center hover:text-brand cursor-pointer">
+                    Cookie settings
+                  </button>
+                </li>
+              )}
+            </ul>
+          </nav>
         </div>
-
       </div>
 
-      {/* Oversized wordmark */}
-      <p
-        aria-hidden="true"
-        className="relative font-display font-bold text-outline text-center leading-none select-none text-[22vw] -mb-[4vw]"
-      >
+      <p aria-hidden="true" className="relative font-display font-bold text-outline text-center leading-none select-none text-[22vw] -mb-[4vw]">
         devtreez
       </p>
     </footer>

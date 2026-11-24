@@ -1,28 +1,30 @@
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
 
-// Three-chapter background reel for the home hero: Imagine -> Engineer -> Scale.
-// Clips are Mixkit free-license stock (see MEDIA_CREDITS.md).
+// Three-chapter background reel for the home hero: Set up -> Run -> Grow.
+// Clips are Mixkit free-license stock (see MEDIA_CREDITS.md). Phones and reduced-motion
+// users get the poster image only, so the video never competes for mobile LCP.
 const scenes = [
-  { video: "vision", label: "Imagine", text: "Bold ideas, shaped with AI" },
-  { video: "programmer", label: "Engineer", text: "Built by senior product teams" },
-  { video: "city", label: "Scale", text: "Grown into global platforms" },
+  { video: "table", label: "Set up", text: "Systems, accounts and checklists in order" },
+  { video: "programmer", label: "Run", text: "One service desk, every task tracked" },
+  { video: "city", label: "Grow", text: "Leads, automation and reporting that compound" },
 ];
 const SCENE_MS = 6500;
 
 export default function HeroReel() {
   const [active, setActive] = useState(0);
   const [playing, setPlaying] = useState(true);
-  const [reduced, setReduced] = useState(false);
+  // Start "reduced" (poster only) and enable video after mount on larger screens.
+  const [reduced, setReduced] = useState(true);
   const [loaded, setLoaded] = useState(() => new Set([0, 1]));
   const videos = useRef([]);
 
   useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce), (max-width: 767px)");
     const update = () => setReduced(mq.matches);
     update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
+    mq.addEventListener?.("change", update);
+    return () => mq.removeEventListener?.("change", update);
   }, []);
 
   // Advance to the next chapter.
@@ -42,7 +44,7 @@ export default function HeroReel() {
     if (!current || reduced) return;
     if (playing) {
       current.currentTime = 0;
-      current.play().catch(() => {});
+      current.play()?.catch?.(() => {});
     } else {
       current.pause();
     }
@@ -89,7 +91,7 @@ export default function HeroReel() {
                 onClick={() => select(i)}
                 aria-label={`Show chapter ${i + 1}: ${s.label}`}
                 aria-current={i === active}
-                className="group text-left cursor-pointer"
+                className="group min-h-11 text-left cursor-pointer"
               >
                 <span className="block h-[2px] bg-white/20 overflow-hidden rounded-full">
                   {i === active && (
@@ -105,14 +107,14 @@ export default function HeroReel() {
                   {i < active && <span className="block h-full bg-white/50" />}
                 </span>
                 <span className="mt-3 flex items-baseline gap-2">
-                  <span className={`text-xs font-semibold tabular-nums ${i === active ? "text-brand" : "text-gray-500"}`}>
+                  <span className={`text-xs font-semibold tabular-nums ${i === active ? "text-brand" : "text-gray-400"}`}>
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <span className={`font-display font-semibold transition-colors ${i === active ? "text-white" : "text-gray-400 group-hover:text-white"}`}>
                     {s.label}
                   </span>
                 </span>
-                <span className={`hidden md:block mt-1 text-sm transition-colors ${i === active ? "text-gray-300" : "text-gray-500"}`}>
+                <span className={`hidden md:block mt-1 text-sm transition-colors ${i === active ? "text-gray-300" : "text-gray-400"}`}>
                   {s.text}
                 </span>
               </button>
@@ -124,9 +126,9 @@ export default function HeroReel() {
               type="button"
               onClick={() => setPlaying((p) => !p)}
               aria-label={playing ? "Pause background video" : "Play background video"}
-              className="shrink-0 w-10 h-10 rounded-full bg-ink/60 backdrop-blur-md border border-white/20 flex items-center justify-center text-white/80 hover:text-white transition-colors cursor-pointer"
+              className="shrink-0 w-11 h-11 rounded-full bg-ink/60 backdrop-blur-md border border-white/20 flex items-center justify-center text-white/80 hover:text-white transition-colors cursor-pointer"
             >
-              {playing ? <Pause size={16} /> : <Play size={16} />}
+              {playing ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
             </button>
           )}
         </div>

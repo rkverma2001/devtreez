@@ -9,7 +9,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = join(root, "dist");
 const ssrDir = join(root, "dist-ssr");
 
-const { render, routes, getPageMeta, getHeadTags, SITE_URL } = await import(
+const { render, routes, privateRoutes = [], getPageMeta, getHeadTags, SITE_URL } = await import(
   pathToFileURL(join(ssrDir, "entry-server.js")).href
 );
 
@@ -36,10 +36,11 @@ function page(meta, appHtml) {
   return html;
 }
 
-// "/" -> index.html, "/services" -> services.html, "/projects/x" -> projects/x.html (served via cleanUrls)
+// "/" -> index.html, "/pricing" -> pricing.html, "/projects/x" -> projects/x.html (served via cleanUrls)
 const fileFor = (route) => join(dist, route === "/" ? "index.html" : `${route.slice(1)}.html`);
 
-for (const route of routes) {
+// Private routes (e.g. /careers) are pre-rendered too, but left out of the sitemap below.
+for (const route of [...routes, ...privateRoutes]) {
   const file = fileFor(route);
   await mkdir(dirname(file), { recursive: true });
   await writeFile(file, page(getPageMeta(route), await render(route)));
@@ -50,13 +51,14 @@ for (const route of routes) {
 await writeFile(join(dist, "404.html"), page(getPageMeta("/404"), await render("/404")));
 console.log("  prerendered 404.html");
 
-const today = new Date().toISOString().slice(0, 10);
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${routes
   .map((r) => {
     const priority = r === "/" ? "1.0" : r.split("/").length > 2 ? "0.7" : "0.8";
-    return `  <url><loc>${SITE_URL}${r}</loc><lastmod>${today}</lastmod><priority>${priority}</priority></url>`;
+    // lastmod is the page's real content date from seo/meta.js, not the build date.
+    const { updated } = getPageMeta(r);
+    return `  <url><loc>${SITE_URL}${r}</loc>${updated ? `<lastmod>${updated}</lastmod>` : ""}<priority>${priority}</priority></url>`;
   })
   .join("\n")}
 </urlset>

@@ -3,6 +3,12 @@ import { createRoot, hydrateRoot } from 'react-dom/client'
 import { BrowserRouter } from "react-router-dom";
 import './index.css'
 import App from './App.jsx'
+import { initAnalytics } from './lib/analytics'
+import { captureAttribution } from './lib/attribution'
+
+// Before the first render, so the first page view and lead attribution are captured.
+captureAttribution()
+initAnalytics()
 
 const root = document.getElementById('root')
 const app = (

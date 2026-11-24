@@ -1,13 +1,11 @@
-import { contactInfo } from "../data/siteContent";
-
 // Client for the devtreez backend (Devtreez/backend).
 // Set VITE_API_URL at build time (e.g. https://api.devtreez.com). In development it defaults to the local API.
 const configuredUrl = import.meta.env.VITE_API_URL;
 export const API_URL = (configuredUrl ?? "http://localhost:5000").replace(/\/$/, "");
 
 /**
- * Whether a backend is available. Production builds without VITE_API_URL fall back to email:
- * forms open the visitor's mail app pre-filled to the company inbox, and the chat is hidden.
+ * Whether the Devtreez API is available (live slot booking, chat). Production builds without
+ * VITE_API_URL hide the chat; leads can still be sent to VITE_LEAD_WEBHOOK_URL (see lib/leads.js).
  */
 export const apiEnabled = Boolean(configuredUrl) || import.meta.env.DEV;
 
@@ -19,12 +17,12 @@ export class ApiError extends Error {
   }
 }
 
-async function request(method, path, body) {
+async function request(method, path, body, headers = {}) {
   let res;
   try {
     res = await fetch(`${API_URL}${path}`, {
       method,
-      headers: body ? { "Content-Type": "application/json" } : undefined,
+      headers: { ...(body && { "Content-Type": "application/json" }), ...headers },
       body: body ? JSON.stringify(body) : undefined,
     });
   } catch {
@@ -35,23 +33,8 @@ async function request(method, path, body) {
   return data;
 }
 
+// `headers` adds request headers, e.g. Idempotency-Key for checkout or X-Order-Token for an order.
 export const api = {
-  get: (path) => request("GET", path),
-  post: (path, body) => request("POST", path, body),
+  get: (path, { headers } = {}) => request("GET", path, undefined, headers),
+  post: (path, body, { headers } = {}) => request("POST", path, body, headers),
 };
-
-/** Build a mailto: link to the company inbox with a subject and "Label: value" lines. */
-export function mailtoLink(subject, fields) {
-  const body = Object.entries(fields)
-    .filter(([, value]) => value && String(value).trim())
-    .map(([label, value]) => `${label}: ${value}`)
-    .join("\n");
-  return `${contactInfo.emailHref}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-}
-
-/** Open the visitor's email app with a pre-filled message; returns the link so the UI can offer it again. */
-export function sendByEmail(subject, fields) {
-  const href = mailtoLink(subject, fields);
-  window.location.href = href;
-  return href;
-}

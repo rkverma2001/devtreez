@@ -5,6 +5,7 @@ import Navbar from "../navbar/Navbar";
 import Footer from "../footer/Footer";
 import Seo from "../../seo/Seo";
 import ChatWidget from "../chat/ChatWidget";
+import ConsentBanner from "../consent/ConsentBanner";
 import { apiEnabled } from "../../lib/api";
 
 // Links pass the section to scroll to in navigation state (<Link state={{ scrollTo: "id" }}>),
@@ -42,11 +43,18 @@ export default function Layout() {
 
   return (
     <MotionConfig reducedMotion="user">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-brand focus:px-5 focus:py-3 focus:font-semibold focus:text-black"
+      >
+        Skip to main content
+      </a>
       <ScrollManager />
       <Seo />
 
       {/* Page scroll progress */}
       <motion.div
+        aria-hidden="true"
         style={{ scaleX: scrollYProgress }}
         className="fixed top-0 left-0 right-0 h-[3px] origin-left bg-gradient-to-r from-brand via-volt to-aqua z-[60]"
       />
@@ -54,7 +62,7 @@ export default function Layout() {
       <Navbar />
 
       {/* overflow-x-clip (not hidden) keeps sticky sections working */}
-      <main className="overflow-x-clip">
+      <main id="main" tabIndex={-1} className="overflow-x-clip focus:outline-none">
         <Suspense fallback={<div className="min-h-screen" />}>
           <Outlet />
         </Suspense>
@@ -62,6 +70,7 @@ export default function Layout() {
 
       <Footer />
       {apiEnabled && <ChatWidget />}
+      <ConsentBanner />
     </MotionConfig>
   );
 }

@@ -1,145 +1,132 @@
 import {
-  Brain,
-  Sparkles,
-  Globe,
-  Smartphone,
-  Cloud,
-  BarChart3,
+  ClipboardList,
+  Compass,
+  ListChecks,
+  RefreshCcw,
+  Search,
+  Settings2,
+  Activity,
   Bot,
   Car,
   ScanLine,
   ShoppingBag,
   Receipt,
   GraduationCap,
-  HeartPulse,
-  Landmark,
-  Truck,
-  Factory,
-  Building2,
-  Search,
-  PenTool,
-  Code2,
-  Rocket,
   MessageSquareText,
   Network,
   Server,
-  Activity,
-  Laptop,
-  Coffee,
-  Plane,
+  Sparkles,
   Heart,
   TrendingUp,
 } from "lucide-react";
+import { solutions } from "./solutions";
 
+export const PRIMARY_CTA = { label: "Get a free Business Systems Review", to: "/book-business-systems-review" };
+
+// Primary navigation. Solutions opens a menu of the six pillars.
 export const navItems = [
-  { label: "Home", to: "/" },
-  { label: "Solutions", to: "/services" },
-  { label: "Projects", to: "/projects" },
-  { label: "Technologies", to: "/technologies" },
-  { label: "Industries", to: "/industries" },
+  { label: "Solutions", to: "/solutions", children: solutions.map((s) => ({ label: s.name, to: `/solutions/${s.slug}`, text: s.outcome })) },
+  { label: "Pricing", to: "/pricing" },
+  { label: "How it works", to: "/how-it-works" },
+  { label: "Who we help", to: "/who-we-help" },
+  { label: "Work & demos", to: "/work" },
   { label: "About", to: "/about" },
-  { label: "Contact", to: "/contact" },
 ];
 
-// TODO: replace with real company numbers before going live.
-export const stats = [
-  { value: 50, suffix: "+", label: "Projects delivered" },
-  { value: 15, suffix: "+", label: "Industries served" },
-  { value: 98, suffix: "%", label: "Client retention" },
-  { value: 24, suffix: "/7", label: "Support & monitoring" },
+// Short operating rhythm used on the home page.
+export const rhythm = [
+  { icon: Search, title: "Assess", text: "A free review of your current systems, vendors, logins and bottlenecks." },
+  { icon: ListChecks, title: "Prioritise", text: "An agreed roadmap: what matters first, who owns it and what fits your plan." },
+  { icon: Settings2, title: "Set up / coordinate", text: "We configure, tidy up and coordinate with your vendors and independent professionals." },
+  { icon: ClipboardList, title: "Manage", text: "Day-to-day requests handled through one service desk and a transparent task tracker." },
+  { icon: RefreshCcw, title: "Review and improve", text: "Regular reviews to measure what changed and choose the next priorities." },
 ];
 
-export const services = [
+// Detailed steps used on /how-it-works.
+export const operatingSteps = [
   {
-    slug: "ai-machine-learning",
-    image: "ai-ml",
-    imageAlt: "Glowing circuit board representing machine learning hardware",
-    icon: Brain,
-    title: "AI & Machine Learning",
-    description: "Predictive models and intelligent automation trained on your data.",
-    points: ["Custom ML models", "Computer vision", "Forecasting & analytics"],
-    details:
-      "From demand forecasting to defect detection, we design, train and deploy machine-learning models that plug straight into your operations, with monitoring so they stay accurate as your data changes.",
-    deliverables: ["Data audit & feasibility study", "Model training & evaluation", "MLOps pipelines", "Model monitoring dashboards"],
-    tech: ["Python", "PyTorch", "TensorFlow", "scikit-learn", "MLflow"],
-    demo: "neural-net",
+    icon: Compass,
+    title: "Free Business Systems Review",
+    text: "A 30-minute conversation about how your business runs today: the tools, vendors, logins, deadlines and handoffs that slow you down. You leave with a clear view of the gaps, whether or not you work with us.",
   },
   {
-    slug: "generative-ai",
-    image: "genai",
-    imageAlt: "3D render of the letters AI on a digital network",
-    icon: Sparkles,
-    title: "Generative AI & Agents",
-    description: "LLM copilots, chatbots and AI agents that work alongside your team.",
-    points: ["RAG knowledge assistants", "Workflow agents", "LLM integration"],
-    details:
-      "We build assistants grounded in your own documents and systems: support copilots, internal knowledge search and agents that complete multi-step tasks, with guardrails, evaluation and human review built in.",
-    deliverables: ["Use-case discovery workshop", "RAG & agent architecture", "Prompt & evaluation suites", "Secure deployment"],
-    tech: ["OpenAI", "Claude", "LangChain", "Hugging Face", "FastAPI"],
-    demo: "sentiment",
+    icon: ListChecks,
+    title: "Scope, plan and responsible owners",
+    text: "We recommend a plan and write down what it covers: users, systems, response target, recurring outputs and AI allowance. Every workstream gets a named owner on our side and a decision-maker on yours.",
   },
   {
-    slug: "website-development",
-    image: "web-dev",
-    imageAlt: "Website source code on a laptop screen",
-    icon: Globe,
-    title: "Website Development",
-    description: "Your brand, beautifully built online: fast, secure and SEO-ready.",
-    points: ["Corporate & e-commerce", "Headless CMS", "Performance tuning"],
-    details:
-      "High-performance marketing sites, portals and online stores with motion-rich design, editor-friendly CMS and Core Web Vitals tuned from day one.",
-    deliverables: ["UX & visual design", "Responsive development", "CMS integration", "SEO & analytics setup"],
-    tech: ["React", "Next.js", "TypeScript", "Tailwind CSS", "Vercel"],
-    demo: null,
+    icon: Settings2,
+    title: "Onboarding and first priorities",
+    text: "Access is granted in your name, covered systems are documented, and the first priorities from the review are scheduled into your plan’s shared hours.",
   },
   {
-    slug: "application-development",
-    image: "app-dev",
-    imageAlt: "Person using a mobile app alongside a laptop",
-    icon: Smartphone,
-    title: "Application Development",
-    description: "Apps that bring your vision to every screen, iOS, Android and web.",
-    points: ["Native & cross-platform", "SaaS products", "UI/UX design"],
-    details:
-      "Product teams that take you from MVP to scale: cross-platform mobile apps, SaaS platforms and internal tools with clean architecture and automated testing.",
-    deliverables: ["Product strategy & MVP scope", "Mobile & web apps", "APIs & integrations", "App store launch"],
-    tech: ["Flutter", "React Native", "Swift", "Kotlin", "Firebase"],
-    demo: null,
+    icon: ClipboardList,
+    title: "Managed service and task tracking",
+    text: "Requests come in by your plan’s channels. Each one is logged in your task tracker with an owner, an estimate and a status, so you can always see what is happening.",
   },
   {
-    slug: "cloud-devops",
-    image: "cloud",
-    imageAlt: "Server racks with network cabling in a data centre",
-    icon: Cloud,
-    title: "Cloud & DevOps",
-    description: "Scalable cloud architecture with automated delivery pipelines.",
-    points: ["AWS · Azure · GCP", "CI/CD automation", "Kubernetes"],
-    details:
-      "Cloud-native infrastructure that scales automatically with demand and keeps costs in check, with infrastructure-as-code, CI/CD and observability.",
-    deliverables: ["Cloud architecture design", "Migration & modernisation", "CI/CD pipelines", "Cost optimisation"],
-    tech: ["AWS", "Azure", "Google Cloud", "Docker", "Kubernetes", "Terraform"],
-    demo: "autoscaling",
-  },
-  {
-    slug: "data-analytics",
-    image: "data",
-    imageAlt: "Analytics dashboard with charts on a monitor",
-    icon: BarChart3,
-    title: "Data & Analytics",
-    description: "Turn raw data into dashboards and decisions your teams trust.",
-    points: ["Data pipelines", "BI dashboards", "Real-time insights"],
-    details:
-      "Modern data stacks that unify your sources, real-time dashboards for every team and anomaly detection that flags problems before your customers notice.",
-    deliverables: ["Data warehouse design", "ETL / streaming pipelines", "BI dashboards", "Anomaly alerting"],
-    tech: ["BigQuery", "Snowflake", "Kafka", "PostgreSQL", "Python"],
-    demo: "live-analytics",
+    icon: RefreshCcw,
+    title: "Monthly or quarterly improvement review",
+    text: "We review what was done, what changed and what’s next, then agree the next set of priorities. Your plan sets the cadence: quarterly on Essential, monthly on Growth and Business Pro.",
   },
 ];
 
-// TODO: these are sample showcase projects. Replace with real case studies before going live.
+// Illustrative only: every business is different and timelines depend on scope and approvals.
+export const journey = [
+  {
+    period: "First 30 days",
+    title: "Stabilise",
+    items: [
+      "Access, domains and accounts confirmed in your business’s name",
+      "Task tracker and support channels live",
+      "Two or three quick wins from the review, such as fixing email deliverability or capturing website leads",
+    ],
+  },
+  {
+    period: "Days 31–60",
+    title: "Connect",
+    items: [
+      "Lead capture flowing into one pipeline",
+      "Deadline tracker and document checklist in use with your advisers",
+      "First AI workflow agreed, with an owner and monitoring",
+    ],
+  },
+  {
+    period: "Days 61–90",
+    title: "Improve",
+    items: [
+      "First reporting on enquiries, follow-ups and open tasks",
+      "Review of what changed and what to do next",
+      "Any larger implementation scoped and quoted for your approval",
+    ],
+  },
+];
+
+export const workingRules = [
+  "Every task is prioritised and has an owner.",
+  "Every task is either inside your plan’s capacity or approved by you before work starts.",
+  "Major implementation, such as new builds, migrations or premium integrations, is scoped and approved separately.",
+];
+
+// How Devtreez works with independent professionals and partners.
+export const partnerStandard = [
+  "You always know who is doing regulated work, what their scope is and what they charge, before they start.",
+  "Independent professionals contract with you directly for regulated services such as filings, audits and legal work.",
+  "Documents are shared only with the people who need them, through access-controlled folders.",
+  "Partner tasks are tracked in the same task tracker as everything else.",
+];
+
+export const homeProblem = {
+  before: ["Too many vendors", "Too many logins", "Too many handoffs", "Nobody owns the whole picture"],
+  after: ["One roadmap", "One service desk", "One accountable team", "Clear scope and capacity"],
+};
+
+// Interactive concept demos built in-house with simulated data (not client work).
+// Label each item truthfully: "Client work", "Internal prototype" or "Interactive concept demo".
 export const projects = [
   {
     slug: "ai-support-copilot",
+    label: "Interactive concept demo",
     image: "support",
     imageAlt: "Support headset beside a laptop on a desk",
     icon: Bot,
@@ -155,6 +142,7 @@ export const projects = [
   },
   {
     slug: "connected-fleet-dashboard",
+    label: "Interactive concept demo",
     image: "fleet",
     imageAlt: "Truck driving along a mountain highway",
     icon: Car,
@@ -170,6 +158,7 @@ export const projects = [
   },
   {
     slug: "diagnostic-imaging-assistant",
+    label: "Interactive concept demo",
     image: "xray",
     imageAlt: "X-ray images on a light board",
     icon: ScanLine,
@@ -185,6 +174,7 @@ export const projects = [
   },
   {
     slug: "personalised-commerce-platform",
+    label: "Interactive concept demo",
     image: "ecommerce",
     imageAlt: "Shopper paying online with a card and laptop",
     icon: ShoppingBag,
@@ -200,6 +190,7 @@ export const projects = [
   },
   {
     slug: "invoice-automation-suite",
+    label: "Interactive concept demo",
     image: "finance-docs",
     imageAlt: "Invoices and tax forms with a calculator",
     icon: Receipt,
@@ -215,6 +206,7 @@ export const projects = [
   },
   {
     slug: "adaptive-learning-app",
+    label: "Interactive concept demo",
     image: "elearning",
     imageAlt: "Student taking notes while studying",
     icon: GraduationCap,
@@ -261,104 +253,6 @@ export const techDemos = [
   },
 ];
 
-export const industries = [
-  {
-    icon: Car,
-    name: "Automotive",
-    image: "automotive",
-    imageAlt: "Sports car driving on a highway",
-    description: "Connected vehicles, telematics and predictive maintenance.",
-    useCases: ["Fleet tracking", "Predictive maintenance", "Dealer & service apps"],
-    projectSlug: "connected-fleet-dashboard",
-  },
-  {
-    icon: HeartPulse,
-    name: "Healthcare",
-    image: "healthcare",
-    imageAlt: "Doctor with a stethoscope using a smartphone",
-    description: "Clinical AI, patient apps and secure health data platforms.",
-    useCases: ["Imaging AI", "Telehealth apps", "Patient portals"],
-    projectSlug: "diagnostic-imaging-assistant",
-  },
-  {
-    icon: Landmark,
-    name: "Banking & Fintech",
-    image: "finance-city",
-    imageAlt: "Glass skyscrapers in a financial district",
-    description: "Automation, fraud detection and digital banking experiences.",
-    useCases: ["Document AI", "Fraud detection", "Digital onboarding"],
-    projectSlug: "invoice-automation-suite",
-  },
-  {
-    icon: ShoppingBag,
-    name: "Retail & E-commerce",
-    image: "retail",
-    imageAlt: "Modern clothing store interior",
-    description: "Personalised storefronts and demand-aware operations.",
-    useCases: ["Recommendations", "Headless commerce", "Demand forecasting"],
-    projectSlug: "personalised-commerce-platform",
-  },
-  {
-    icon: GraduationCap,
-    name: "Education",
-    image: "education",
-    imageAlt: "Books, an apple and alphabet blocks on a desk",
-    description: "Adaptive learning platforms and AI tutors.",
-    useCases: ["Adaptive learning", "LMS platforms", "AI tutors"],
-    projectSlug: "adaptive-learning-app",
-  },
-  {
-    icon: Truck,
-    name: "Logistics",
-    image: "logistics",
-    imageAlt: "Large warehouse with shelves of parcels",
-    description: "Route optimisation, tracking and warehouse intelligence.",
-    useCases: ["Route optimisation", "Shipment tracking", "Warehouse analytics"],
-    projectSlug: "connected-fleet-dashboard",
-  },
-  {
-    icon: Factory,
-    name: "Manufacturing",
-    image: "manufacturing",
-    imageAlt: "Engineer working in a hardware lab",
-    description: "Computer vision for quality and IoT for uptime.",
-    useCases: ["Defect detection", "IoT monitoring", "Production analytics"],
-    projectSlug: null,
-  },
-  {
-    icon: Building2,
-    name: "Real Estate",
-    image: "real-estate",
-    imageAlt: "House model with keys on a table",
-    description: "Property platforms, virtual tours and lead intelligence.",
-    useCases: ["Listing platforms", "Lead scoring", "Virtual tours"],
-    projectSlug: null,
-  },
-];
-
-export const processSteps = [
-  {
-    icon: Search,
-    title: "Discover",
-    description: "We dig into your goals, users and data to find where technology creates the most value.",
-  },
-  {
-    icon: PenTool,
-    title: "Design",
-    description: "Architecture, UX and prototypes, validated with you before a line of production code.",
-  },
-  {
-    icon: Code2,
-    title: "Build",
-    description: "Agile sprints with weekly demos, automated testing and full transparency.",
-  },
-  {
-    icon: Rocket,
-    title: "Launch & Scale",
-    description: "Cloud deployment, monitoring and continuous improvement as your business grows.",
-  },
-];
-
 export const techStack = [
   "React",
   "Next.js",
@@ -397,29 +291,6 @@ export const values = [
   { icon: TrendingUp, title: "Impact", text: "We measure success by the outcomes we create, not the hours we log." },
 ];
 
-export const perks = [
-  { icon: Laptop, title: "Remote-friendly", text: "Work from where you do your best work." },
-  { icon: Brain, title: "Learning budget", text: "Courses, certifications and conferences." },
-  { icon: Coffee, title: "Flexible hours", text: "Deep work over clock-watching." },
-  { icon: Plane, title: "Team retreats", text: "Time together to build, plan and celebrate." },
-];
-
-// TODO: replace with real open positions (or remove the list) before going live.
-export const openRoles = [
-  { title: "AI / ML Engineer", team: "AI Lab", type: "Full-time", location: "Remote / India" },
-  { title: "Full Stack Developer (React + Node)", team: "Product Engineering", type: "Full-time", location: "Remote / India" },
-  { title: "Flutter Developer", team: "Mobile", type: "Full-time", location: "Remote / India" },
-  { title: "UI/UX Designer", team: "Design", type: "Full-time", location: "Remote / India" },
-  { title: "DevOps Engineer", team: "Cloud", type: "Contract", location: "Remote" },
-];
-
-export const faqs = [
-  { q: "How quickly can you start?", a: "Usually within one to two weeks of our discovery call, depending on scope." },
-  { q: "Do you work with startups?", a: "Yes. We help founders go from idea to MVP, and stay on as the product scales." },
-  { q: "Will I own the code?", a: "Yes. All code and IP we build for you belongs to you." },
-  { q: "Can you work with our existing team?", a: "Absolutely. We can lead the build or embed alongside your engineers." },
-];
-
 export const contactInfo = {
   phone: "+91 87078 78731",
   phoneHref: "tel:+918707878731",
@@ -427,4 +298,7 @@ export const contactInfo = {
   emailHref: "mailto:hello@devtreez.com",
   address: "New Delhi, India",
   mapHref: "https://www.google.com/maps/search/?api=1&query=New+Delhi%2C+India",
+  // Set to true only once the WhatsApp Business number/account has been verified by the owner.
+  whatsappEnabled: false,
+  whatsappHref: "https://wa.me/918707878731?text=" + encodeURIComponent("Hi Devtreez, I'd like to know more about your business systems plans."),
 };

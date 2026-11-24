@@ -5,7 +5,7 @@ import BackgroundVideo from "./BackgroundVideo";
 
 export default function PageHero({ eyebrow, title, highlight, description, image, imageAlt = "", video, children }) {
   return (
-    <section className="relative pt-44 pb-20 lg:pt-52 lg:pb-28 overflow-hidden">
+    <section className="relative pt-36 pb-16 sm:pt-44 sm:pb-20 lg:pt-52 lg:pb-28 overflow-hidden">
       {video && (
         <>
           <motion.div
@@ -42,7 +42,7 @@ export default function PageHero({ eyebrow, title, highlight, description, image
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
-          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-brand/30 bg-brand/10 text-brand text-xs font-semibold uppercase tracking-[0.2em]"
+          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-brand/30 bg-brand/10 text-brand text-[11px] sm:text-xs font-semibold uppercase tracking-[0.2em]"
         >
           <span className="w-1.5 h-1.5 rounded-full bg-brand animate-pulse" />
           {eyebrow}
@@ -52,9 +52,15 @@ export default function PageHero({ eyebrow, title, highlight, description, image
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-6 font-display text-5xl sm:text-6xl lg:text-7xl font-bold leading-[1.05] tracking-tight"
+          className="mt-6 font-display text-[2.4rem] sm:text-6xl lg:text-7xl font-bold leading-[1.05] tracking-tight"
         >
-          {title} <AnimatedUnderline animateOnMount>{highlight}</AnimatedUnderline>
+          {title}
+          {highlight && (
+            <>
+              {" "}
+              <AnimatedUnderline animateOnMount>{highlight}</AnimatedUnderline>
+            </>
+          )}
         </motion.h1>
 
         {description && (

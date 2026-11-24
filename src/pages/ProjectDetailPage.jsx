@@ -8,7 +8,7 @@ import Photo from "../components/ui/Photo";
 import TechLogo from "../components/ui/TechLogo";
 import AnimatedUnderline from "../components/ui/AnimatedUnderline";
 import HeadingBar from "../components/ui/HeadingBar";
-import CtaSection from "../components/cta/CtaSection";
+import ReviewCta from "../components/cta/ReviewCta";
 import NotFoundPage from "./NotFoundPage";
 
 export default function ProjectDetailPage() {
@@ -40,8 +40,8 @@ export default function ProjectDetailPage() {
         <div className="absolute inset-0 bg-grid [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_80%)]" />
 
         <div className="relative max-w-7xl mx-auto px-6 lg:px-8">
-          <Link to="/projects" className="inline-flex items-center gap-2 text-sm text-gray-300 hover:text-white">
-            <ArrowLeft size={16} /> All projects
+          <Link to="/work" className="inline-flex min-h-11 items-center gap-2 text-sm text-gray-300 hover:text-white">
+            <ArrowLeft size={16} aria-hidden="true" /> All work &amp; demos
           </Link>
 
           <div className="mt-8 grid lg:grid-cols-[1fr_auto] gap-10 items-end">
@@ -51,7 +51,7 @@ export default function ProjectDetailPage() {
                 animate={{ opacity: 1, y: 0 }}
                 className="inline-flex px-3 py-1 rounded-full bg-ink/60 border border-white/15 text-xs font-semibold uppercase tracking-wider"
               >
-                {project.category}
+                {project.label} · {project.category}
               </motion.span>
               <motion.h1
                 initial={{ opacity: 0, y: 40 }}
@@ -98,6 +98,9 @@ export default function ProjectDetailPage() {
           <h2 className="mt-3 font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight">
             Interactive <AnimatedUnderline>Demo</AnimatedUnderline>
           </h2>
+          <p className="mt-4 max-w-3xl text-gray-300" data-testid="demo-disclaimer">
+            {project.label}: built in-house by Devtreez with simulated data to show the engineering approach. It is not a client project and shows no client results.
+          </p>
         </Reveal>
         <Reveal delay={0.1} className="mt-10">
           {Demo && <Demo />}
@@ -107,8 +110,8 @@ export default function ProjectDetailPage() {
       {/* Story */}
       <section className="max-w-7xl mx-auto px-6 lg:px-8 pb-20 grid md:grid-cols-2 gap-6">
         {[
-          { icon: Target, title: "The challenge", text: project.challenge },
-          { icon: Lightbulb, title: "Our solution", text: project.solution },
+          { icon: Target, title: "The scenario", text: project.challenge },
+          { icon: Lightbulb, title: "How the demo approaches it", text: project.solution },
         ].map(({ icon: CardIcon, title, text }, i) => (
           <Reveal key={title} delay={i * 0.1}>
             <div className="h-full rounded-3xl border border-white/10 bg-surface p-8">
@@ -136,22 +139,22 @@ export default function ProjectDetailPage() {
       </section>
 
       {/* Prev / next */}
-      <nav className="max-w-7xl mx-auto px-6 lg:px-8 grid sm:grid-cols-2 gap-4" aria-label="More projects">
+      <nav className="max-w-7xl mx-auto px-6 lg:px-8 grid sm:grid-cols-2 gap-4" aria-label="More demos">
         <Link to={`/projects/${prev.slug}`} className="group rounded-3xl border border-white/10 p-6 hover:border-brand/40 transition-colors">
-          <span className="flex items-center gap-2 text-xs text-gray-500 uppercase tracking-wider">
+          <span className="flex items-center gap-2 text-xs text-gray-400 uppercase tracking-wider">
             <ArrowLeft size={14} className="group-hover:-translate-x-1 transition-transform" /> Previous
           </span>
           <span className="mt-2 block font-display text-xl font-semibold">{prev.title}</span>
         </Link>
         <Link to={`/projects/${next.slug}`} className="group rounded-3xl border border-white/10 p-6 text-right hover:border-brand/40 transition-colors">
-          <span className="flex items-center justify-end gap-2 text-xs text-gray-500 uppercase tracking-wider">
+          <span className="flex items-center justify-end gap-2 text-xs text-gray-400 uppercase tracking-wider">
             Next <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
           </span>
           <span className="mt-2 block font-display text-xl font-semibold">{next.title}</span>
         </Link>
       </nav>
 
-      <CtaSection />
+      <ReviewCta location="project_detail_cta" />
     </>
   );
 }

@@ -1,12 +1,97 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Link, NavLink } from "react-router-dom";
-import { Menu, X, ArrowRight } from "lucide-react";
-import { navItems } from "../../data/siteContent";
+import { Link, NavLink, useLocation } from "react-router-dom";
+import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
+import { navItems, PRIMARY_CTA } from "../../data/siteContent";
+import { track } from "../../lib/analytics";
+
+const linkClass = (isActive) =>
+  `relative inline-flex min-h-11 items-center text-sm font-medium transition-colors duration-300 ${isActive ? "text-white" : "text-gray-300 hover:text-white"}`;
+
+/** Desktop "Solutions" disclosure menu: click or Enter/Space opens, Escape closes and returns focus. */
+function SolutionsMenu({ item }) {
+  const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
+  const wrapper = useRef(null);
+  const button = useRef(null);
+  const menuId = useId();
+  const active = pathname.startsWith(item.to);
+
+  // Close when the route changes (adjusting state during render, as React recommends).
+  const [menuPath, setMenuPath] = useState(pathname);
+  if (menuPath !== pathname) {
+    setMenuPath(pathname);
+    setOpen(false);
+  }
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e) => !wrapper.current?.contains(e.target) && setOpen(false);
+    const onKey = (e) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        button.current?.focus();
+      }
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  return (
+    <div
+      ref={wrapper}
+      className="relative"
+      onBlur={(e) => !wrapper.current?.contains(e.relatedTarget) && setOpen(false)}
+    >
+      <button
+        ref={button}
+        type="button"
+        aria-expanded={open}
+        aria-controls={menuId}
+        onClick={() => setOpen((o) => !o)}
+        className={`${linkClass(active)} gap-1 cursor-pointer`}
+      >
+        {item.label}
+        <ChevronDown size={16} aria-hidden="true" className={`transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      <div
+        id={menuId}
+        hidden={!open}
+        className="absolute left-1/2 top-full mt-3 w-[min(44rem,90vw)] -translate-x-1/2 rounded-3xl border border-white/10 bg-ink/95 p-3 shadow-2xl backdrop-blur-xl"
+      >
+        <ul className="grid grid-cols-2 gap-1">
+          {item.children.map((child) => (
+            <li key={child.to}>
+              <NavLink
+                to={child.to}
+                className={({ isActive }) =>
+                  `block rounded-2xl px-4 py-3 transition-colors hover:bg-white/5 ${isActive ? "bg-brand/10" : ""}`
+                }
+              >
+                <span className="block text-sm font-semibold text-white">{child.label}</span>
+                <span className="mt-1 block text-xs text-gray-400 leading-relaxed">{child.text}</span>
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+        <Link to={item.to} className="mt-2 flex min-h-11 items-center gap-2 rounded-2xl px-4 text-sm font-semibold text-brand hover:bg-white/5">
+          All solutions <ArrowRight size={14} aria-hidden="true" />
+        </Link>
+      </div>
+    </div>
+  );
+}
 
 const Navbar = () => {
   const [mobileMenu, setMobileMenu] = useState(false);
+  const [solutionsOpen, setSolutionsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const { pathname } = useLocation();
+  const toggle = useRef(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -15,129 +100,153 @@ const Navbar = () => {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  const [menuPath, setMenuPath] = useState(pathname);
+  if (menuPath !== pathname) {
+    setMenuPath(pathname);
+    setMobileMenu(false);
+  }
+
+  useEffect(() => {
+    if (!mobileMenu) return;
+    const onKey = (e) => {
+      if (e.key === "Escape") {
+        setMobileMenu(false);
+        toggle.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [mobileMenu]);
+
+  const ctaClick = (location) => () => track("book_review_click", { location });
+
   return (
-    <motion.header
-      initial={{ y: -100, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-      className="fixed top-0 left-0 w-full z-50 px-4 lg:px-8 py-4"
-    >
+    <header className="fixed top-0 left-0 w-full z-50 px-3 sm:px-4 lg:px-8 py-3 sm:py-4">
       <div className="max-w-7xl mx-auto">
         <nav
-          className={`backdrop-blur-xl border rounded-full px-5 lg:px-8 flex items-center justify-between transition-all duration-500 ${
-            scrolled
-              ? "h-16 bg-ink/80 border-white/10 shadow-[0_10px_40px_rgba(0,0,0,0.6)]"
-              : "h-20 bg-white/[0.03] border-white/10"
+          aria-label="Main"
+          className={`backdrop-blur-xl border rounded-full pl-4 pr-2 sm:pl-5 lg:pl-7 flex items-center justify-between gap-4 transition-all duration-500 ${
+            scrolled ? "h-16 bg-ink/85 border-white/10 shadow-[0_10px_40px_rgba(0,0,0,0.6)]" : "h-[4.5rem] bg-ink/40 border-white/10"
           }`}
         >
-          {/* Logo */}
-          <Link to="/" className="flex items-center gap-3">
-            <img
-              src="/images/devtreez-logo.webp"
-              alt=""
-              width="40"
-              height="40"
-              className="w-10 h-10 object-contain"
-            />
-            <span className="font-display text-2xl lg:text-3xl font-bold">
+          <Link to="/" className="flex min-h-11 shrink-0 items-center gap-2.5" aria-label="Devtreez home">
+            <img src="/images/devtreez-logo.webp" alt="" width="40" height="40" className="w-9 h-9 sm:w-10 sm:h-10 object-contain" />
+            <span className="font-display text-2xl font-bold" aria-hidden="true">
               <span className="text-white">dev</span>
               <span className="text-brand">treez</span>
             </span>
           </Link>
 
-          {/* Desktop Menu */}
-          <ul className="hidden xl:flex items-center gap-8">
+          <ul className="hidden xl:flex items-center gap-6">
             {navItems.map((item) => (
               <li key={item.to}>
-                <NavLink
-                  to={item.to}
-                  end={item.to === "/"}
-                  className={({ isActive }) =>
-                    `relative text-sm font-medium group transition-colors duration-300 ${isActive ? "text-white" : "text-gray-300 hover:text-white"}`
-                  }
-                >
-                  {({ isActive }) => (
-                    <>
-                      {item.label}
-                      <span
-                        className={`absolute -bottom-2 left-0 h-[2px] bg-gradient-to-r from-brand to-aqua transition-all duration-300 ${
-                          isActive ? "w-full" : "w-0 group-hover:w-full"
-                        }`}
-                      />
-                    </>
-                  )}
-                </NavLink>
+                {item.children ? (
+                  <SolutionsMenu item={item} />
+                ) : (
+                  <NavLink to={item.to} className={({ isActive }) => linkClass(isActive)}>
+                    {({ isActive }) => (
+                      <>
+                        {item.label}
+                        <span
+                          aria-hidden="true"
+                          className={`absolute bottom-1 left-0 h-[2px] bg-gradient-to-r from-brand to-aqua transition-all duration-300 ${isActive ? "w-full" : "w-0"}`}
+                        />
+                      </>
+                    )}
+                  </NavLink>
+                )}
               </li>
             ))}
           </ul>
 
-          {/* CTA */}
           <Link
-            to="/contact"
-            className="hidden xl:flex group items-center gap-2 bg-brand hover:bg-volt text-black font-semibold px-6 py-3 rounded-full transition-all duration-300 shadow-[0_0_25px_rgba(34,197,94,0.45)]"
+            to={PRIMARY_CTA.to}
+            onClick={ctaClick("nav")}
+            className="hidden xl:inline-flex min-h-11 shrink-0 items-center gap-2 bg-brand hover:bg-volt text-black text-sm font-semibold px-5 rounded-full transition-colors shadow-[0_0_25px_rgba(34,197,94,0.35)]"
           >
-            Let's Talk
-            <ArrowRight
-              size={18}
-              className="group-hover:translate-x-1 transition-transform"
-            />
+            {PRIMARY_CTA.label}
           </Link>
 
-          {/* Mobile Menu Button */}
           <button
-            onClick={() => setMobileMenu(!mobileMenu)}
-            className="xl:hidden text-white"
+            ref={toggle}
+            type="button"
+            onClick={() => setMobileMenu((m) => !m)}
+            className="xl:hidden flex h-11 w-11 items-center justify-center rounded-full text-white hover:bg-white/10 cursor-pointer"
             aria-label={mobileMenu ? "Close menu" : "Open menu"}
             aria-expanded={mobileMenu}
+            aria-controls="mobile-menu"
           >
-            {mobileMenu ? <X size={28} /> : <Menu size={28} />}
+            {mobileMenu ? <X size={26} aria-hidden="true" /> : <Menu size={26} aria-hidden="true" />}
           </button>
         </nav>
 
-        {/* Mobile Menu */}
         <AnimatePresence>
           {mobileMenu && (
             <motion.div
-              initial={{ opacity: 0, y: -20, scale: 0.97 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -20, scale: 0.97 }}
-              transition={{ duration: 0.3 }}
-              className="xl:hidden mt-3 backdrop-blur-xl bg-ink/95 border border-white/10 rounded-3xl p-6 max-h-[calc(100vh-7rem)] overflow-y-auto"
+              id="mobile-menu"
+              initial={{ opacity: 0, y: -12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.2 }}
+              className="xl:hidden mt-3 backdrop-blur-xl bg-ink/95 border border-white/10 rounded-3xl p-4 sm:p-6 max-h-[calc(100svh-6.5rem)] overflow-y-auto"
             >
-              <ul className="flex flex-col gap-5">
-                {navItems.map((item, index) => (
-                  <motion.li
-                    key={item.to}
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: index * 0.05 }}
-                  >
-                    <NavLink
-                      to={item.to}
-                      end={item.to === "/"}
-                      onClick={() => setMobileMenu(false)}
-                      className={({ isActive }) =>
-                        `text-lg transition-colors ${isActive ? "text-brand font-semibold" : "text-gray-300 hover:text-brand"}`
-                      }
-                    >
-                      {item.label}
-                    </NavLink>
-                  </motion.li>
+              <ul className="flex flex-col">
+                {navItems.map((item) => (
+                  <li key={item.to} className="border-b border-white/5 last:border-0">
+                    {item.children ? (
+                      <>
+                        <button
+                          type="button"
+                          aria-expanded={solutionsOpen}
+                          aria-controls="mobile-solutions"
+                          onClick={() => setSolutionsOpen((o) => !o)}
+                          className="flex w-full min-h-12 items-center justify-between text-lg text-gray-200 cursor-pointer"
+                        >
+                          {item.label}
+                          <ChevronDown size={20} aria-hidden="true" className={`transition-transform ${solutionsOpen ? "rotate-180" : ""}`} />
+                        </button>
+                        <ul id="mobile-solutions" hidden={!solutionsOpen} className="pb-3 pl-3">
+                          {[{ label: "All solutions", to: item.to }, ...item.children].map((child) => (
+                            <li key={child.to}>
+                              <NavLink
+                                to={child.to}
+                                end
+                                className={({ isActive }) =>
+                                  `flex min-h-11 items-center text-base ${isActive ? "text-brand font-semibold" : "text-gray-300 hover:text-brand"}`
+                                }
+                              >
+                                {child.label}
+                              </NavLink>
+                            </li>
+                          ))}
+                        </ul>
+                      </>
+                    ) : (
+                      <NavLink
+                        to={item.to}
+                        className={({ isActive }) =>
+                          `flex min-h-12 items-center text-lg transition-colors ${isActive ? "text-brand font-semibold" : "text-gray-200 hover:text-brand"}`
+                        }
+                      >
+                        {item.label}
+                      </NavLink>
+                    )}
+                  </li>
                 ))}
               </ul>
 
               <Link
-                to="/contact"
-                onClick={() => setMobileMenu(false)}
-                className="mt-8 block text-center w-full bg-brand text-black font-semibold py-3 rounded-full"
+                to={PRIMARY_CTA.to}
+                onClick={ctaClick("mobile_nav")}
+                className="mt-5 flex min-h-12 items-center justify-center text-center w-full bg-brand text-black font-semibold px-4 py-3 rounded-full"
               >
-                Let's Talk
+                {PRIMARY_CTA.label}
               </Link>
             </motion.div>
           )}
         </AnimatePresence>
       </div>
-    </motion.header>
+    </header>
   );
 };
 

@@ -1,35 +1,73 @@
 import PageHero from "../components/ui/PageHero";
-import HeadingBar from "../components/ui/HeadingBar";
+import { aiDefinitions, REGULATED_SERVICES_NOTICE, SHARED_SCOPE_STATEMENT } from "../data/plans";
+import { contactInfo } from "../data/siteContent";
+import { openConsentSettings } from "../lib/analytics";
 
-// TODO: these are general starting templates, not legal advice. Have them reviewed before going live.
+// Plain-language starting drafts. They need review by a qualified lawyer before being relied on.
+const LEGAL_UPDATED = "24 November 2026";
+
 const content = {
   privacy: {
-    title: "Privacy",
-    highlight: "Policy",
+    title: "Privacy policy",
     sections: [
-      ["Information we collect", "When you contact us or subscribe to updates, we collect the details you provide, such as your name, email address, company and message. We may also collect basic, anonymised usage data to understand how our website is used."],
-      ["How we use it", "We use your information to reply to your enquiry, provide our services, send updates you have asked for and improve our website. We do not sell your personal data."],
-      ["Sharing", "We only share data with service providers who help us run our business (such as hosting and email), under appropriate confidentiality obligations, or where required by law."],
-      ["Your rights", "You can ask us to access, correct or delete your personal data, or to stop sending you marketing emails, at any time by contacting us."],
+      [
+        "What we collect",
+        "When you send an enquiry or request a Business Systems Review, we collect the details you enter: your name, work email, optional phone number, company, city, business type, team size, the help you need, current tools, your message, preferred reply method and preferred times. We also record which page you sent it from and, if you arrived from a campaign, the campaign source (UTM tags), landing page and referring website. These travel in the body of the request, never in a web address.",
+      ],
+      [
+        "How we use it",
+        "We use your details to reply to your enquiry, prepare for and run your review, and, if you become a client, to deliver the service. We do not sell your personal data and we do not use it for unrelated marketing without your agreement.",
+      ],
+      [
+        "Analytics",
+        "If you accept analytics cookies, we use Google Analytics to understand which pages are useful. We never send your name, email, phone number or the contents of any form to analytics. If you decline, analytics is not loaded.",
+      ],
+      [
+        "Sharing",
+        "We share data only with providers that help us run the business, such as hosting, email and our enquiry database, under appropriate confidentiality terms, or where the law requires it. If you ask us to involve an independent professional, we share only what that work needs and only with your agreement.",
+      ],
+      [
+        "Retention and your rights",
+        `We keep enquiry details only as long as needed to respond and follow up, or as long as the law requires. You can ask to access, correct or delete your data, or to stop hearing from us, by emailing ${contactInfo.email}.`,
+      ],
     ],
   },
   terms: {
-    title: "Terms of",
-    highlight: "Service",
+    title: "Terms of service",
     sections: [
-      ["Use of this website", "By using this website you agree to use it lawfully and not to attempt to disrupt or misuse it."],
-      ["Content", "Website content, including text, graphics and demos, is provided for general information and may change without notice. Demos use simulated data."],
-      ["Intellectual property", "The devtreez name, logo and website content are owned by devtreez unless stated otherwise. Project work is governed by the agreement signed with each client."],
-      ["Liability", "We work hard to keep this website accurate and available, but it is provided \"as is\" without warranties of any kind."],
+      [
+        "About these terms",
+        "These terms cover use of this website. Managed-service plans are governed by a separate written service agreement, which sets out scope, response targets, notice periods and data handling before you sign.",
+      ],
+      ["Plan scope", `${SHARED_SCOPE_STATEMENT} Prices are per business entity and exclude GST and third-party charges.`],
+      ["Regulated services", REGULATED_SERVICES_NOTICE],
+      ["AI features", `${aiDefinitions.action} ${aiDefinitions.workflow} ${aiDefinitions.exclusions} ${aiDefinitions.limits}`],
+      [
+        "No surprise billing",
+        `Work beyond your plan’s capacity, new builds, licences and third-party costs start only after you approve them in writing. ${aiDefinitions.overage}`,
+      ],
+      [
+        "Website content and demos",
+        "Website content is general information and may change. Demos are labelled; interactive concept demos are built in-house with simulated data and are not client projects.",
+      ],
+      [
+        "Intellectual property",
+        "The Devtreez name, logo and website content belong to Devtreez unless stated otherwise. Client work is governed by each client’s agreement.",
+      ],
     ],
   },
   cookies: {
-    title: "Cookie",
-    highlight: "Policy",
+    title: "Cookie policy",
     sections: [
-      ["What are cookies?", "Cookies are small text files stored on your device that help websites work and understand how they are used."],
-      ["How we use them", "We use essential cookies to make the site work and, with your consent where required, analytics cookies to understand how visitors use our pages."],
-      ["Managing cookies", "You can block or delete cookies in your browser settings. Some parts of the site may not work properly without essential cookies."],
+      ["What cookies are", "Cookies are small files stored by your browser that help websites work or understand how they are used."],
+      [
+        "Cookies we use",
+        "Essential storage remembers your cookie choice and the campaign source of your visit for the current session. Google Analytics cookies (named _ga and _ga_*) are set only if you choose “Accept analytics”.",
+      ],
+      [
+        "Changing your choice",
+        "You can change your choice at any time with the button below or the “Cookie settings” link in the footer. You can also delete cookies in your browser settings.",
+      ],
     ],
   },
 };
@@ -39,15 +77,26 @@ export default function LegalPage({ type }) {
 
   return (
     <>
-      <PageHero eyebrow="Legal" title={page.title} highlight={page.highlight} description="Last updated: October 2026" />
-      <article className="max-w-3xl mx-auto px-6 lg:px-8 pb-28 space-y-10">
+      <PageHero eyebrow="Legal" title={page.title} description={`Last updated: ${LEGAL_UPDATED}`} />
+      <article className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pb-28 space-y-10">
         {page.sections.map(([heading, text]) => (
           <section key={heading}>
             <h2 className="font-display text-2xl font-semibold">{heading}</h2>
-            <HeadingBar className="mt-3 w-12" />
-            <p className="mt-3 text-gray-400 leading-relaxed">{text}</p>
+            <p className="mt-3 text-gray-300 leading-relaxed">{text}</p>
           </section>
         ))}
+        {type === "cookies" && (
+          <button
+            type="button"
+            onClick={openConsentSettings}
+            className="min-h-11 rounded-full border border-white/20 px-6 font-semibold hover:border-brand/60 hover:text-brand cursor-pointer"
+          >
+            Change cookie settings
+          </button>
+        )}
+        <p className="text-sm text-gray-400">
+          Questions? Email <a className="text-brand underline underline-offset-2" href={contactInfo.emailHref}>{contactInfo.email}</a>.
+        </p>
       </article>
     </>
   );

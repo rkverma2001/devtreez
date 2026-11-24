@@ -6,6 +6,8 @@
   --color-brand: #22c55e;
   --color-volt: #b5f23d;
   --color-aqua: #22d3ee;
+  /* Lifted from Tailwind's default so small grey text meets WCAG AA (4.5:1) on ink/surface. */
+  --color-gray-500: #8b93a1;
 
   --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
@@ -46,6 +48,26 @@ html {
 
 body {
   @apply bg-ink text-white font-sans antialiased;
+}
+
+/* Visible keyboard focus everywhere (mouse clicks don't show it). */
+:focus-visible {
+  outline: 2px solid var(--color-volt);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 .text-gradient {

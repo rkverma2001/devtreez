@@ -5,7 +5,8 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  // firebase.js is an unused Firebase console snippet (never imported); see the redesign report.
+  globalIgnores(['dist', 'dist-ssr', 'firebase.js']),
   {
     files: ['**/*.{js,jsx}'],
     extends: [
