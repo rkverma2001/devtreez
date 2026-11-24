@@ -1,5 +1,5 @@
-// Light/dark theme. The inline script in index.html applies the saved choice (or the system
-// setting) before first paint; this module lets the toggle read and change it.
+// Light/dark theme. Dark is the default; the inline script in index.html applies a saved
+// choice before first paint; this module lets the toggle read and change it.
 export const THEME_KEY = "dtz-theme";
 const META_COLORS = { dark: "#05070a", light: "#f4f6f5" };
 

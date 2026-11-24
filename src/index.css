@@ -38,7 +38,7 @@ html {
  * Light theme. Components use the same Tailwind colour names in both themes; here the
  * tokens are remapped (foreground "white" becomes near-black, "ink"/"surface" become light,
  * accents get darker so text keeps WCAG AA contrast on white). The theme is chosen by the
- * inline script in index.html (saved choice, else the system setting) before first paint.
+ * inline script in index.html (saved choice, else dark) before first paint.
  */
 :root[data-theme="light"] {
   color-scheme: light;
