@@ -4,15 +4,17 @@ import { getDb } from "./firebaseApp";
 
 // Where enquiries go. Every configured channel receives each lead in parallel; a submission
 // succeeds when at least one channel accepts it, so one outage never loses an enquiry.
-//   VITE_WEB3FORMS_KEY      -> email to the inbox registered with Web3Forms (hello@devtreez.com)
+//   VITE_FORMSUBMIT_TO      -> email via FormSubmit to this inbox (or its FormSubmit alias)
+//   VITE_WEB3FORMS_KEY      -> email to the inbox registered with Web3Forms (alternative)
 //   VITE_FIRESTORE_LEADS    -> "true": saved in Firebase Firestore (collection "leads")
 //   VITE_API_URL            -> the Devtreez API (POST {API}/api/leads), when it is deployed
 //   VITE_LEAD_WEBHOOK_URL   -> any HTTPS endpoint accepting a JSON POST
 // All of these are public values. Personal data only ever travels in POST bodies, never in URLs.
 const env = import.meta.env;
+const formsubmitTo = env.VITE_FORMSUBMIT_TO;
 const web3formsKey = env.VITE_WEB3FORMS_KEY;
 const firestoreOn = env.VITE_FIRESTORE_LEADS === "true";
-const apiUrl = env.VITE_API_URL || (env.DEV && !web3formsKey && !firestoreOn ? API_URL : "");
+const apiUrl = env.VITE_API_URL || (env.DEV && !formsubmitTo && !web3formsKey && !firestoreOn ? API_URL : "");
 const webhookUrl = env.VITE_LEAD_WEBHOOK_URL;
 
 const SOURCE_LABEL = { contact: "Contact page", home: "Home page", "review-request": "Review request", chat: "Chat" };
@@ -39,40 +41,69 @@ async function postJson(url, body, fetchImpl, signal) {
   return { res, data };
 }
 
-/** Email via Web3Forms. Field names become the labels in the email. */
+/** Subject line and readable fields for an enquiry email. Keys become the labels in the email. */
+export function emailContent(lead) {
+  const a = lead.attribution ?? {};
+  const kind = lead.source === "review-request" ? "Review request" : lead.source === "chat" ? "Chat message" : "New enquiry";
+  return {
+    subject: `${kind}: ${String(lead.name).trim()}${lead.company ? `, ${String(lead.company).trim()}` : ""}`,
+    fields: clean({
+      Name: lead.name,
+      Email: lead.email,
+      "Phone / WhatsApp": lead.phone,
+      Company: lead.company,
+      City: lead.city,
+      "Business type": lead.businessType,
+      "Team size": lead.teamSize,
+      Needs: (lead.needs ?? []).map((n) => NEED_LABEL[n] ?? n).join(", "),
+      "Current tools": lead.currentTools,
+      "Plan interest": lead.planInterest,
+      "Preferred times (IST)": lead.preferredTimes,
+      "Reply by": REPLY_LABEL[lead.preferredReply],
+      Message: lead.message,
+      Form: [SOURCE_LABEL[lead.source] ?? lead.source, lead.page].filter(Boolean).join(" on "),
+      Campaign: [a.utm_source, a.utm_medium, a.utm_campaign].filter(Boolean).join(" / "),
+      "Landing page": a.landingPage,
+      Referrer: a.referrer,
+      Consent: lead.consent ? "Yes, agreed to the privacy policy" : undefined,
+    }),
+  };
+}
+
+/** Email via Web3Forms (needs an access key from web3forms.com). */
 export function web3formsChannel(accessKey) {
   return {
     name: "email",
     async send(lead, { fetchImpl, signal }) {
-      const a = lead.attribution ?? {};
-      const isReview = lead.source === "review-request";
-      const body = clean({
-        access_key: accessKey,
-        subject: `${isReview ? "Review request" : lead.source === "chat" ? "Chat message" : "New enquiry"}: ${lead.name}${lead.company ? `, ${lead.company}` : ""}`,
-        from_name: "Devtreez website",
-        replyto: lead.email,
-        botcheck: false,
-        Name: lead.name,
-        Email: lead.email,
-        "Phone / WhatsApp": lead.phone,
-        Company: lead.company,
-        City: lead.city,
-        "Business type": lead.businessType,
-        "Team size": lead.teamSize,
-        Needs: (lead.needs ?? []).map((n) => NEED_LABEL[n] ?? n).join(", "),
-        "Current tools": lead.currentTools,
-        "Plan interest": lead.planInterest,
-        "Preferred times (IST)": lead.preferredTimes,
-        "Reply by": REPLY_LABEL[lead.preferredReply],
-        Message: lead.message,
-        Form: [SOURCE_LABEL[lead.source] ?? lead.source, lead.page].filter(Boolean).join(" on "),
-        Campaign: [a.utm_source, a.utm_medium, a.utm_campaign].filter(Boolean).join(" / "),
-        "Landing page": a.landingPage,
-        Referrer: a.referrer,
-        Consent: lead.consent ? "Yes, agreed to the privacy policy" : undefined,
-      });
+      const { subject, fields } = emailContent(lead);
+      const body = { access_key: accessKey, subject, from_name: "Devtreez website", replyto: lead.email, botcheck: false, ...fields };
       const { res, data } = await postJson("https://api.web3forms.com/submit", body, fetchImpl, signal);
       if (!res.ok || data.success === false) throw new Error(data.body?.message ?? data.message ?? `Email service error ${res.status}`);
+    },
+  };
+}
+
+/**
+ * Email via FormSubmit (no sign-up: the first submission emails an activation link to the inbox;
+ * submissions sent before activation are delivered once it is clicked). `target` is the inbox
+ * address, or the random alias FormSubmit sends after activation.
+ */
+export function formsubmitChannel(target) {
+  return {
+    name: "email",
+    async send(lead, { fetchImpl, signal }) {
+      const { subject, fields } = emailContent(lead);
+      const body = {
+        _subject: subject,
+        _replyto: lead.email,
+        _template: "table",
+        _captcha: "false",
+        // One fixed form identity, so every page and the chat share a single activation.
+        _url: "https://www.devtreez.com/",
+        ...fields,
+      };
+      const { res, data } = await postJson(`https://formsubmit.co/ajax/${encodeURIComponent(target)}`, body, fetchImpl, signal);
+      if (!res.ok || data.success === false || data.success === "false") throw new Error(data.message ?? `Email service error ${res.status}`);
     },
   };
 }
@@ -110,6 +141,7 @@ export function httpChannel(url, name) {
 
 export function configuredChannels() {
   return [
+    formsubmitTo && formsubmitChannel(formsubmitTo),
     web3formsKey && web3formsChannel(web3formsKey),
     firestoreOn && firestoreChannel(),
     apiUrl && httpChannel(`${apiUrl.replace(/\/$/, "")}/api/leads`, "api"),
