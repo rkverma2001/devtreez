@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* light:… utilities apply only in the light theme. */
+@custom-variant light (&:where([data-theme="light"] *));
+
 @theme {
   --color-ink: #05070a;
   --color-surface: #0b1210;
@@ -39,23 +42,42 @@ html {
  */
 :root[data-theme="light"] {
   color-scheme: light;
-  --color-ink: #f4f6f5;
+  /* Pure white page and cards; structure comes from borders, not tinted panels. */
+  --color-ink: #ffffff;
   --color-surface: #ffffff;
-  --color-white: #0d1613;
-  --color-brand: #15803d;
-  --color-volt: #3f6212;
-  --color-aqua: #0e7490;
+  /* Foreground: slate navy rather than black. */
+  --color-white: #0f172a;
+  /* Deep emerald brand (keeps the green identity, 5.5:1 on white) with a blue accent. */
+  --color-brand: #047857;
+  --color-volt: #065f46;
+  --color-aqua: #0369a1;
   --color-on-brand: #ffffff;
-  --color-gray-100: #111a16;
-  --color-gray-200: #1c2622;
-  --color-gray-300: #34413b;
-  --color-gray-400: #4c5953;
-  --color-gray-500: #5f6b65;
-  --color-slate-300: #34413b;
-  --color-slate-400: #4c5953;
-  --color-slate-500: #5f6b65;
+  --color-gray-100: #0f172a;
+  --color-gray-200: #1e293b;
+  --color-gray-300: #334155;
+  --color-gray-400: #475569;
+  --color-gray-500: #64748b;
+  --color-slate-300: #334155;
+  --color-slate-400: #475569;
+  --color-slate-500: #64748b;
   --color-red-300: #b91c1c;
   --color-red-400: #c62828;
+}
+
+/* Light mode keeps every panel white: subtle tinted fills from the dark design are neutralised. */
+:root[data-theme="light"]
+  :is(
+    [class~="bg-brand/5"], [class~="bg-brand/10"], [class~="bg-brand/15"],
+    [class~="bg-brand/[0.06]"], [class~="bg-brand/[0.07]"], [class~="bg-brand/[0.08]"],
+    [class~="bg-white/5"], [class~="bg-white/[0.02]"], [class~="bg-white/[0.03]"], [class~="bg-white/[0.04]"],
+    [class~="bg-aqua/10"], [class~="bg-aqua/[0.06]"]
+  ) {
+  background-color: #ffffff;
+}
+
+/* Cards get a soft shadow on white so they stand apart without a coloured background. */
+:root[data-theme="light"] :is([class~="bg-surface"]) {
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 4px 16px rgb(15 23 42 / 0.04);
 }
 
 body {

@@ -32,7 +32,7 @@ export default function ProjectDetailPage() {
         >
           <Photo name={project.image} alt={project.imageAlt} sizes="100vw" priority className="w-full h-full object-cover" />
         </motion.div>
-        <div className="absolute inset-0 bg-gradient-to-r from-ink/95 via-ink/70 to-ink/10" />
+        <div className="absolute inset-0 bg-gradient-to-r from-ink/95 via-ink/70 to-ink/10 light:via-ink/55 light:to-transparent" />
         <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-ink to-transparent" />
 
         <div className="relative max-w-7xl mx-auto px-6 lg:px-8">

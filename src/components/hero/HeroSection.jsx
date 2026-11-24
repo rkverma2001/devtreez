@@ -17,8 +17,8 @@ const HeroSection = () => {
       className="relative min-h-[100svh] flex items-center overflow-hidden pt-28 pb-40 sm:pt-32 sm:pb-40 [@media(max-height:820px)]:pt-28 [@media(max-height:820px)]:pb-36"
     >
       <HeroReel />
-      <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/80 to-ink/40 pointer-events-none" />
-      <div className="absolute inset-0 bg-gradient-to-t from-ink via-transparent to-ink/60 pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/80 to-ink/40 light:via-ink/85 light:via-45% light:to-transparent max-md:light:bg-ink/60 pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-t from-ink via-transparent to-ink/60 light:from-ink/95 light:via-15% light:to-transparent pointer-events-none" />
 
       <motion.div style={{ y: contentY, opacity: fade }} className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         <div className="max-w-4xl">
