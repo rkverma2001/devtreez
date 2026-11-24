@@ -151,6 +151,8 @@ export function configuredChannels() {
 
 export const leadsEnabled = configuredChannels().length > 0;
 
+const GRACE_MS = 4000;
+
 /**
  * Send a lead to every configured channel. Resolves with the channels that accepted it;
  * throws an ApiError (with server field errors when there are any) only if all of them failed.
@@ -167,20 +169,28 @@ export async function submitLead(payload, { channels = configuredChannels(), fet
   if (lead.website) return { delivered: [] };
   delete lead.website;
 
-  // Generous timeout: a sleeping free-tier API can take up to a minute to wake.
+  // Generous per-request timeout: a sleeping free-tier API can take up to a minute to wake.
   const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
   const timer = controller && setTimeout(() => controller.abort(), 90_000);
-  try {
-    const results = await Promise.allSettled(channels.map((c) => c.send(lead, { fetchImpl, signal: controller?.signal })));
-    const delivered = channels.filter((_, i) => results[i].status === "fulfilled").map((c) => c.name);
-    if (delivered.length) return { delivered };
+  const attempts = channels.map((c) => c.send(lead, { fetchImpl, signal: controller?.signal }).then(() => c.name));
 
-    const errors = results.map((r) => r.reason);
+  let first;
+  try {
+    // The visitor sees success as soon as ANY channel has the enquiry; a slow or unreachable
+    // channel must never keep them waiting.
+    first = await Promise.any(attempts);
+  } catch (aggregate) {
+    if (timer) clearTimeout(timer);
+    const errors = aggregate.errors ?? [aggregate];
     const validation = errors.find((e) => e instanceof ApiError && e.status === 400 && Object.keys(e.fields).length);
     if (validation) throw validation;
     console.error("Lead delivery failed on every channel:", errors);
     throw new ApiError("We couldn’t send your message. Please check your connection and try again, or email or call us.");
-  } finally {
-    if (timer) clearTimeout(timer);
   }
+
+  // Give the other channels a short grace period so they usually finish before the page moves on;
+  // anything still running carries on in the background (until the 90 s timeout).
+  const all = await Promise.race([Promise.allSettled(attempts), new Promise((r) => setTimeout(() => r(null), GRACE_MS))]);
+  if (all && timer) clearTimeout(timer);
+  return { delivered: all ? all.filter((r) => r.status === "fulfilled").map((r) => r.value) : [first] };
 }

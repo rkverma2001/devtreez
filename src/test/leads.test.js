@@ -124,6 +124,15 @@ describe("multi-channel delivery", () => {
     await expect(submitLead(lead, { channels: [bad("email"), bad("firestore")] })).rejects.toThrow(/couldn’t send your message/);
   });
 
+  it("doesn't keep the visitor waiting for a slow or hung channel", async () => {
+    vi.useFakeTimers();
+    const hung = { name: "email", send: () => new Promise(() => {}) };
+    const promise = submitLead(lead, { channels: [hung, good("firestore")] });
+    await vi.advanceTimersByTimeAsync(4100); // grace period only, not the 90 s timeout
+    await expect(promise).resolves.toEqual({ delivered: ["firestore"] });
+    vi.useRealTimers();
+  });
+
   it("drops honeypot spam without sending anything", async () => {
     const a = good("email");
     const res = await submitLead({ ...lead, website: "http://spam" }, { channels: [a] });

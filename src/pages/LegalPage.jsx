@@ -24,7 +24,7 @@ const content = {
       ],
       [
         "Sharing",
-        "We share data only with providers that help us run the business, or where the law requires it. Enquiries are stored in Google Firebase (Cloud Firestore, United States region) and delivered to our inbox by the email service FormSubmit, which keeps a copy for 30 days under its own privacy policy. If you ask us to involve an independent professional, we share only what that work needs and only with your agreement.",
+        "We share data only with providers that help us run the business, or where the law requires it. Enquiries are stored in Google Firebase (Cloud Firestore, United States region) and delivered to our inbox by the email service Web3Forms, which keeps a copy for up to 3 years under its own privacy policy. If you ask us to involve an independent professional, we share only what that work needs and only with your agreement.",
       ],
       [
         "Retention and your rights",
