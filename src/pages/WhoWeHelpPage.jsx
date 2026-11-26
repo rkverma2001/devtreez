@@ -13,9 +13,9 @@ export default function WhoWeHelpPage() {
     <>
       <PageHero
         eyebrow="Who we help"
-        title="Built for founders and"
-        highlight="growing Indian SMEs."
-        description="Businesses that have outgrown spreadsheets, scattered vendors and WhatsApp-only follow-ups, but don’t need a full in-house IT and operations team."
+        title="Built for founders and growing SMEs,"
+        highlight="in India and worldwide."
+        description="Businesses that have outgrown spreadsheets, scattered vendors and chat-only follow-ups, but don’t need a full in-house IT and operations team. We work remotely across time zones, from New Delhi."
       />
 
       <Section id="segments">

@@ -20,12 +20,12 @@ const organization = {
   logo: `${SITE_URL}/images/icon-512.png`,
   image: OG_IMAGE,
   description:
-    "Managed business-systems partner for Indian SMEs: business-setup coordination, managed IT, CRM, digital growth, custom software and practical AI automation.",
+    "Managed business-systems partner for SMEs in India and worldwide: business-setup coordination, managed IT, CRM, digital growth, custom software and practical AI automation.",
   email: contactInfo.email,
   telephone: "+91-8707878731",
   address: { "@type": "PostalAddress", addressLocality: "New Delhi", addressRegion: "Delhi", addressCountry: "IN" },
-  areaServed: { "@type": "Country", name: "India" },
-  contactPoint: [{ "@type": "ContactPoint", contactType: "sales", telephone: "+91-8707878731", email: contactInfo.email, areaServed: "IN" }],
+  areaServed: [{ "@type": "Country", name: "India" }, "Worldwide"],
+  contactPoint: [{ "@type": "ContactPoint", contactType: "sales", telephone: "+91-8707878731", email: contactInfo.email, areaServed: ["IN", "Worldwide"] }],
 };
 
 const website = {
@@ -53,54 +53,42 @@ const faqPage = (faqs) => ({
 
 const amount = (text) => Number(String(text).replace(/[^\d]/g, ""));
 
-// Service + Offer for the managed plans. Prices exclude GST (valueAddedTaxIncluded: false).
+// Service + Offer for the managed plans, in INR (India) and USD (international). Prices exclude tax.
 const plansService = {
   "@type": "Service",
   name: "Managed business systems plans",
   serviceType: "Managed business systems",
   provider: { "@id": ORG_ID },
-  areaServed: { "@type": "Country", name: "India" },
+  areaServed: [{ "@type": "Country", name: "India" }, "Worldwide"],
   url: `${SITE_URL}/pricing`,
   offers: plans
     // Custom is quoted after discovery, so it has no fixed Offer price.
     .filter((p) => p.monthlyPrice && p.annualPrice)
-    .flatMap((p) => [
-      {
-        "@type": "Offer",
-        name: `${p.name} (monthly)`,
-        priceCurrency: "INR",
-        price: amount(p.monthlyPrice),
-        priceSpecification: {
-          "@type": "UnitPriceSpecification",
-          price: amount(p.monthlyPrice),
-          priceCurrency: "INR",
-          unitText: "MONTH",
-          valueAddedTaxIncluded: false,
-        },
-        url: `${SITE_URL}/pricing`,
-      },
-      {
-        "@type": "Offer",
-        name: `${p.name} (annual, paid upfront)`,
-        priceCurrency: "INR",
-        price: amount(p.annualPrice),
-        priceSpecification: {
-          "@type": "UnitPriceSpecification",
-          price: amount(p.annualPrice),
-          priceCurrency: "INR",
-          unitText: "ANN",
-          valueAddedTaxIncluded: false,
-        },
-        url: `${SITE_URL}/pricing`,
-      },
-    ]),
+    .flatMap((p) =>
+      [
+        ["INR", p.monthlyPrice, p.annualPrice, "India"],
+        ["USD", p.usd.monthlyPrice, p.usd.annualPrice, "international"],
+      ].flatMap(([currency, monthly, annual, market]) =>
+        [
+          [`${p.name} (monthly, ${market})`, monthly, "MONTH"],
+          [`${p.name} (annual, paid upfront, ${market})`, annual, "ANN"],
+        ].map(([name, price, unitText]) => ({
+          "@type": "Offer",
+          name,
+          priceCurrency: currency,
+          price: amount(price),
+          priceSpecification: { "@type": "UnitPriceSpecification", price: amount(price), priceCurrency: currency, unitText, valueAddedTaxIncluded: false },
+          url: `${SITE_URL}/pricing`,
+        }))
+      )
+    ),
 };
 
 const pages = {
   "/": {
     title: "Managed Business Services, IT & AI Automation for SMEs | Devtreez",
     description:
-      "One partner for business setup coordination, managed IT, CRM, digital growth, software and practical AI automation for growing Indian SMEs.",
+      "One partner for business setup coordination, managed IT, CRM, digital growth, software and practical AI automation for growing SMEs in India and worldwide.",
     schema: [faqPage(homeFaqs)],
   },
   "/solutions": {
@@ -110,9 +98,9 @@ const pages = {
     crumbs: [["Solutions", "/solutions"]],
   },
   "/pricing": {
-    title: "Plans & Pricing: Managed Business Systems from ₹4,999/month | Devtreez",
+    title: "Plans & Pricing: Managed Business Systems from ₹4,999 or $99/month | Devtreez",
     description:
-      "Essential ₹4,999, Growth ₹9,999 and Business Pro ₹19,999 a month, or Custom from ₹30,000. Annual plans: 12 months for the price of 10. GST extra.",
+      "India: Essential ₹4,999, Growth ₹9,999, Business Pro ₹19,999 a month. International: $99, $199, $399. Custom from ₹30,000 or $599. Annual: 12 months for the price of 10.",
     crumbs: [["Pricing", "/pricing"]],
     schema: [plansService, faqPage(planFaqs)],
   },
@@ -123,9 +111,9 @@ const pages = {
     crumbs: [["How it works", "/how-it-works"]],
   },
   "/who-we-help": {
-    title: "Who We Help: Distributors, Manufacturers & Growing SMEs | Devtreez",
+    title: "Who We Help: Growing SMEs in India and Worldwide | Devtreez",
     description:
-      "Managed business systems for distributors, small manufacturers, professional-services firms, retail and e-commerce businesses and growing local SMEs in India.",
+      "Managed business systems for distributors, manufacturers, professional-services firms, retail and e-commerce businesses and growing SMEs in India and worldwide.",
     crumbs: [["Who we help", "/who-we-help"]],
   },
   "/work": {
@@ -146,7 +134,7 @@ const pages = {
   "/about": {
     title: "About Devtreez: A Technical Partner for Growing Businesses",
     description:
-      "Devtreez is a New Delhi technology company that sets up, runs and improves business systems for growing Indian SMEs, with a clear partner-working standard.",
+      "Devtreez is a New Delhi technology company that sets up, runs and improves business systems for growing SMEs in India and worldwide, with a clear partner-working standard.",
     crumbs: [["About", "/about"]],
   },
   "/contact": {
@@ -181,7 +169,7 @@ for (const s of solutions) {
         description: s.metaDescription,
         url: `${SITE_URL}/solutions/${s.slug}`,
         provider: { "@id": ORG_ID },
-        areaServed: { "@type": "Country", name: "India" },
+        areaServed: [{ "@type": "Country", name: "India" }, "Worldwide"],
       },
       faqPage(s.faqs),
     ],

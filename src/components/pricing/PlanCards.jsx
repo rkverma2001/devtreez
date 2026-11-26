@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, Check, Info } from "lucide-react";
-import { plans, planPrice, PRICING_BASIS, SHARED_SCOPE_STATEMENT } from "../../data/plans";
+import { CURRENCIES, plans, planPrice, PRICING_BASIS, SHARED_SCOPE_STATEMENT } from "../../data/plans";
+import { useCurrency } from "../../lib/currency";
 import { PRIMARY_CTA } from "../../data/siteContent";
 import { track } from "../../lib/analytics";
 
@@ -21,12 +22,13 @@ const highlights = (plan) =>
 
 /** Plan cards with the price for the selected billing period. `compact` shows fewer details. */
 export default function PlanCards({ billing, location = "pricing", compact = false }) {
+  const currency = useCurrency();
   return (
     <div>
       <SharedScopeStatement className="mb-8" />
       <ul className="grid sm:grid-cols-2 xl:grid-cols-4 gap-5" aria-label="Plans">
         {plans.map((plan) => {
-          const price = planPrice(plan, billing);
+          const price = planPrice(plan, billing, currency);
           return (
             <li
               key={plan.id}
@@ -50,7 +52,7 @@ export default function PlanCards({ billing, location = "pricing", compact = fal
                 ) : (
                   <p className="font-display text-lg font-semibold leading-snug" data-testid={`price-${plan.id}`}>{price.note}</p>
                 )}
-                {price.amount && <p className="mt-1 text-xs text-gray-400">{price.note} · excl. GST</p>}
+                {price.amount && <p className="mt-1 text-xs text-gray-400">{price.note} · {CURRENCIES[currency].taxNote}</p>}
               </div>
 
               {!compact && (
@@ -67,7 +69,7 @@ export default function PlanCards({ billing, location = "pricing", compact = fal
               <Link
                 to={PRIMARY_CTA.to}
                 state={{ plan: plan.name }}
-                onClick={() => track("select_plan", { plan: plan.id, billing, location })}
+                onClick={() => track("select_plan", { plan: plan.id, billing, currency, location })}
                 className={`mt-7 min-h-11 inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition-colors ${
                   plan.featured ? "bg-brand text-on-brand hover:bg-volt" : "border border-white/15 hover:border-brand/60 hover:text-brand"
                 }`}
@@ -79,7 +81,7 @@ export default function PlanCards({ billing, location = "pricing", compact = fal
           );
         })}
       </ul>
-      <p className="mt-6 text-center text-xs sm:text-sm text-gray-400">{PRICING_BASIS}</p>
+      <p className="mt-6 text-center text-xs sm:text-sm text-gray-400">{PRICING_BASIS[currency]}</p>
     </div>
   );
 }

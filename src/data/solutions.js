@@ -38,6 +38,7 @@ export const solutions = [
       "Government registrations such as Udyam are made on the official government portal. Devtreez does not charge a fee for a government registration.",
       "Government fees and CA/CS/lawyer fees are separate and paid to the government or the professional.",
       "Devtreez does not provide legal, tax, accounting, investment or financial advice.",
+      "Registrations, filings and adviser coordination described here are for businesses in India. For businesses registered elsewhere, we coordinate the same way with your local advisers.",
     ],
     planNote: "Essential includes the checklist, deadline tracker and partner referral/coordination; Growth adds monthly coordination and document collection; Business Pro adds priority multi-workstream coordination.",
     faqs: [
@@ -111,7 +112,7 @@ export const solutions = [
         a: "No. Each plan has a defined response target for acknowledging requests, from 2 working days on Essential to 4 business hours on Business Pro. Round-the-clock coverage can be discussed for a Custom plan.",
       },
     ],
-    metaTitle: "Managed IT, Cloud & Business Email for SMEs in India | Devtreez",
+    metaTitle: "Managed IT, Cloud & Business Email for SMEs | Devtreez",
     metaDescription:
       "Domain, DNS and business email administration, user access, hosting and basic backup/security reviews, with helpdesk and vendor coordination for growing teams.",
   },

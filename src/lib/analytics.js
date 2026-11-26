@@ -13,6 +13,7 @@ export const openConsentSettings = () => window.dispatchEvent(new Event(OPEN_CON
 const ALLOWED_PARAMS = new Set([
   "plan",
   "billing",
+  "currency",
   "solution",
   "form_id",
   "error_type",

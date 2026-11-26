@@ -37,7 +37,7 @@ export default function AboutPage() {
         eyebrow="About Devtreez"
         title="A technical partner built for the everyday complexity of"
         highlight="growing a business."
-        description="Devtreez is a technology company based in New Delhi. We set up, run and improve the business systems growing Indian SMEs depend on, and keep the moving parts connected."
+        description="Devtreez is a technology company based in New Delhi. We set up, run and improve the business systems growing SMEs in India and worldwide depend on, and keep the moving parts connected."
         image="meeting"
         imageAlt="Team meeting around a conference table"
       />

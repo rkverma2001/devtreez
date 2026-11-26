@@ -31,7 +31,7 @@ describe("lead form", () => {
     setup();
     const form = document.querySelector("form");
     expect(form.getAttribute("method")).toBe("post");
-    for (const label of ["Your name", "Work email", "Company", "City (optional)", "Business type (optional)", "Team size (optional)", "Current tools (optional)"]) {
+    for (const label of ["Your name", "Work email", "Company", "City and country (optional)", "Business type (optional)", "Team size (optional)", "Current tools (optional)"]) {
       expect(screen.getByLabelText(label)).toBeTruthy();
     }
     expect(screen.getByRole("group", { name: /What do you need help with/ })).toBeTruthy();

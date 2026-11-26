@@ -13,7 +13,7 @@ describe("SEO metadata", () => {
     const meta = getPageMeta("/");
     expect(meta.title).toBe("Managed Business Services, IT & AI Automation for SMEs | Devtreez");
     expect(meta.description).toBe(
-      "One partner for business setup coordination, managed IT, CRM, digital growth, software and practical AI automation for growing Indian SMEs."
+      "One partner for business setup coordination, managed IT, CRM, digital growth, software and practical AI automation for growing SMEs in India and worldwide."
     );
   });
 
@@ -58,8 +58,9 @@ describe("SEO metadata", () => {
 
     const pricing = getPageMeta("/pricing");
     const service = pricing.jsonLd["@graph"].find((n) => n["@type"] === "Service");
-    const prices = service.offers.map((o) => o.price).sort((a, b) => a - b);
-    expect(prices).toEqual([4999, 9999, 19999, 49990, 99990, 199990]);
+    const byCurrency = (c) => service.offers.filter((o) => o.priceCurrency === c).map((o) => o.price).sort((a, b) => a - b);
+    expect(byCurrency("INR")).toEqual([4999, 9999, 19999, 49990, 99990, 199990]);
+    expect(byCurrency("USD")).toEqual([99, 199, 399, 990, 1990, 3990]);
     service.offers.forEach((o) => expect(o.priceSpecification.valueAddedTaxIncluded).toBe(false));
     expect(types(pricing)).toContain("BreadcrumbList");
 

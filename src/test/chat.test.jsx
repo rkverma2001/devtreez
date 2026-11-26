@@ -10,10 +10,18 @@ describe("instant answers", () => {
   it("quotes the exact plan prices", () => {
     const { id, text } = answerLocally("How much do your plans cost?");
     expect(id).toBe("pricing");
-    for (const p of ["₹4,999/month", "₹49,990/year", "₹9,999/month", "₹99,990/year", "₹19,999/month", "₹1,99,990/year", "from ₹30,000/month"]) {
+    for (const p of ["₹4,999/month", "₹49,990/year", "₹9,999/month", "₹99,990/year", "₹19,999/month", "₹1,99,990/year", "from ₹30,000 or $599/month",
+                     "$99/month", "$990/year", "$199/month", "$1,990/year", "$399/month", "$3,990/year"]) {
       expect(text).toContain(p);
     }
     expect(text).toMatch(/excluding GST/);
+    expect(text).toMatch(/excluding applicable taxes/);
+  });
+
+  it("answers international clients", () => {
+    const { id, text } = answerLocally("Do you work with clients in the UK?");
+    expect(id).toBe("international");
+    expect(text).toContain("$99");
   });
 
   it("never claims to file returns, and includes the regulated-services wording", () => {

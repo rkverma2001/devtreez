@@ -31,16 +31,21 @@ const INTENTS = [
     answer: () =>
       `We coordinate the operational side of compliance: document checklists, deadline tracking and working with your CA, CS or lawyer (or helping you find one). We don't file returns or registrations ourselves.\n\n${REGULATED_SERVICES_NOTICE}\n\nMore at /solutions/business-launch-compliance-coordination.`,
   },
+  {
+    id: "international",
+    keywords: ["international", "outside india", "abroad", "overseas", "global", "worldwide", "usa", "us", "uk", "uae", "dubai", "canada", "australia", "europe", "singapore", "foreign", "time zone", "timezone"],
+    answer: () => `${faq("Do you work with businesses outside India")}\n\nSee /pricing (switch to $ USD).`,
+  },
   { id: "cancel", keywords: ["cancel", "cancellation", "switch", "change plan", "upgrade", "downgrade", "contract", "notice", "lock-in"], answer: () => `${faq("Can we switch")}\n\nSee /pricing.` },
   { id: "data", keywords: ["data", "ownership", "own", "privacy", "accounts", "access"], answer: () => `${faq("Who owns")} Our privacy policy is at /privacy.` },
   { id: "hours", keywords: ["shared hours", "hours", "capacity", "allowance"], answer: () => `${faq("How do the shared hours")}\n\nSee /pricing.` },
   {
     id: "pricing",
-    keywords: ["price", "prices", "pricing", "cost", "costs", "how much", "plan", "plans", "fee", "fees", "charge", "charges", "budget", "rupees", "₹", "monthly", "subscription", "package", "packages", "rate"],
+    keywords: ["price", "prices", "pricing", "cost", "costs", "how much", "plan", "plans", "fee", "fees", "charge", "charges", "budget", "rupees", "₹", "$", "usd", "dollar", "dollars", "monthly", "subscription", "package", "packages", "rate"],
     answer: () =>
-      `Our plans (per business entity, excluding GST and third-party charges):\n${priced
-        .map((p) => `• ${p.name}: ${p.monthlyPrice}/month or ${p.annualPrice}/year`)
-        .join("\n")}\n• ${custom.name}: from ₹30,000/month, annual price quoted after discovery\n\nAnnual plans are 12 months for the price of 10, paid upfront. Every plan covers all six areas; they differ by capacity (shared hours, users, response time and AI allowance). Compare them at /pricing. ${REVIEW}`,
+      `Our plans (per business entity; India in ₹ excluding GST, international in $ excluding applicable taxes; third-party charges extra):\n${priced
+        .map((p) => `• ${p.name}: ${p.monthlyPrice}/month or ${p.annualPrice}/year (international: ${p.usd.monthlyPrice}/month or ${p.usd.annualPrice}/year)`)
+        .join("\n")}\n• ${custom.name}: from ₹30,000 or $599/month, annual price quoted after discovery\n\nAnnual plans are 12 months for the price of 10, paid upfront. Every plan covers all six areas; they differ by capacity (shared hours, users, response time and AI allowance). Compare them at /pricing. ${REVIEW}`,
   },
   {
     id: "annual",
@@ -51,7 +56,7 @@ const INTENTS = [
     id: "scope",
     keywords: ["included", "include", "scope", "services", "service", "offer", "what do you do", "what does devtreez do", "help with", "cover", "covers"],
     answer: () =>
-      `We're a managed business-systems partner for growing Indian SMEs. One plan covers six areas:\n${solutions
+      `We're a managed business-systems partner for growing SMEs in India and worldwide. One plan covers six areas:\n${solutions
         .map((s) => `• ${s.name}`)
         .join("\n")}\n\n${SHARED_SCOPE_STATEMENT}\n\nSee /solutions.`,
   },
@@ -92,7 +97,7 @@ const INTENTS = [
   {
     id: "who",
     keywords: ["who", "industries", "industry", "manufacturer", "manufacturing", "distributor", "wholesale", "retail", "shop", "startup", "small business", "sme", "smes", "founder"],
-    answer: () => `We work with founders and growing Indian SMEs, including ${segments.map((s) => s.name.toLowerCase()).join(", ")}. See /who-we-help.`,
+    answer: () => `We work with founders and growing SMEs in India and worldwide, remotely across time zones, including ${segments.map((s) => s.name.toLowerCase()).join(", ")}. See /who-we-help.`,
   },
   {
     id: "greeting",

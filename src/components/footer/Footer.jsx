@@ -36,7 +36,7 @@ const Footer = () => {
               dev<span className="text-brand">treez</span>
             </p>
             <p className="mt-4 text-sm text-slate-300 leading-relaxed">
-              One partner to set up, run and grow the business systems of growing Indian SMEs.
+              One partner to set up, run and grow the business systems of growing SMEs in India and worldwide.
             </p>
             <address className="not-italic mt-5 space-y-1 text-sm">
               <a href={contactInfo.phoneHref} onClick={() => track("phone_click", { location: "footer" })} className="flex min-h-11 items-center gap-2.5 hover:text-brand transition-colors">
@@ -70,7 +70,7 @@ const Footer = () => {
         <div className="border-t border-white/10 mt-12" />
 
         <div className="py-6 flex flex-col md:flex-row gap-3 justify-between md:items-center text-sm text-slate-400">
-          <p>© {new Date().getFullYear()} Devtreez. All rights reserved. Prices exclude GST and third-party charges.</p>
+          <p>© {new Date().getFullYear()} Devtreez. All rights reserved. Prices exclude GST (India) or applicable taxes, and third-party charges.</p>
           <nav aria-label="Legal">
             <ul className="flex flex-wrap gap-x-6">
               {[

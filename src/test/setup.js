@@ -1,5 +1,10 @@
-import { afterEach, vi } from "vitest";
+import { afterEach, beforeEach, vi } from "vitest";
 import { cleanup } from "@testing-library/react";
+
+// Prices default to INR in tests regardless of the machine's time zone.
+beforeEach(() => {
+  localStorage.setItem("dtz-currency", "INR");
+});
 
 afterEach(() => {
   cleanup();

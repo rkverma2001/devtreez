@@ -116,7 +116,7 @@ export default function LeadForm({ variant = "full", formId = "contact", source 
 
       {full && (
         <>
-          <Field label="City" name="city" optional value={form.city} onChange={set("city")} error={errors.city} autoComplete="address-level2" />
+          <Field label="City and country" name="city" optional value={form.city} onChange={set("city")} error={errors.city} autoComplete="address-level2" />
           <Field label="Business type" name="businessType" as="select" optional value={form.businessType} onChange={set("businessType")} error={errors.businessType}>
             <option value="" className="bg-ink">Choose one</option>
             {BUSINESS_TYPES.map((t) => (

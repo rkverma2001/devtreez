@@ -12,7 +12,7 @@ const pages = [
   ["/solutions", "Six connected areas, one accountable team."],
   ["/pricing", "One monthly plan for the systems your business runs on."],
   ["/how-it-works", "A practical operating rhythm for your business."],
-  ["/who-we-help", "Built for founders and growing Indian SMEs."],
+  ["/who-we-help", "Built for founders and growing SMEs, in India and worldwide."],
   ["/work", "Engineering you can see and try."],
   ["/technology-lab", "Engineering you can try for yourself."],
   ["/about", "A technical partner built for the everyday complexity of growing a business."],
@@ -66,9 +66,9 @@ describe("routes", () => {
   it("the home page has the brief's hero copy and sections in order", async () => {
     renderApp("/");
     await h1();
-    expect(screen.getByText("MANAGED BUSINESS SYSTEMS FOR INDIAN SMEs")).toBeTruthy();
+    expect(screen.getByText("MANAGED BUSINESS SYSTEMS FOR SMEs IN INDIA AND WORLDWIDE")).toBeTruthy();
     expect(screen.getByText(/keeps the moving parts connected\./)).toBeTruthy();
-    expect(screen.getByText("For founders and growing SMEs. Clear scope. One accountable team. GST and third-party charges extra where applicable.")).toBeTruthy();
+    expect(screen.getByText("For founders and growing SMEs. Clear scope. One accountable team. Taxes and third-party charges extra where applicable.")).toBeTruthy();
     const ids = [...document.querySelectorAll("main section[id]")].map((s) => s.id);
     expect(ids).toEqual(["home", "problem", "solutions", "how-it-works", "pricing", "ai", "separately", "work", "who-we-help", "faq", "get-started"]);
   });

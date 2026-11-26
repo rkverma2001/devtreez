@@ -23,7 +23,7 @@ const HeroSection = () => {
       <motion.div style={{ y: contentY, opacity: fade }} className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         <div className="max-w-4xl">
           <p className="text-xs sm:text-sm font-semibold tracking-[0.14em] text-brand">
-            MANAGED BUSINESS SYSTEMS FOR INDIAN SMEs
+            MANAGED BUSINESS SYSTEMS FOR SMEs IN INDIA AND WORLDWIDE
           </p>
 
           <motion.h1
@@ -69,7 +69,7 @@ const HeroSection = () => {
           </motion.div>
 
           <p className="mt-6 max-w-2xl text-sm text-gray-300">
-            For founders and growing SMEs. Clear scope. One accountable team. GST and third-party charges extra where applicable.
+            For founders and growing SMEs. Clear scope. One accountable team. Taxes and third-party charges extra where applicable.
           </p>
         </div>
       </motion.div>

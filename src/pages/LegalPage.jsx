@@ -39,7 +39,7 @@ const content = {
         "About these terms",
         "These terms cover use of this website. Managed-service plans are governed by a separate written service agreement, which sets out scope, response targets, notice periods and data handling before you sign.",
       ],
-      ["Plan scope", `${SHARED_SCOPE_STATEMENT} Prices are per business entity and exclude GST and third-party charges.`],
+      ["Plan scope", `${SHARED_SCOPE_STATEMENT} Prices are per business entity: in INR for clients in India (excluding GST) and in US dollars for international clients (excluding applicable taxes), and exclude third-party charges.`],
       ["Regulated services", REGULATED_SERVICES_NOTICE],
       ["AI features", `${aiDefinitions.action} ${aiDefinitions.workflow} ${aiDefinitions.exclusions} ${aiDefinitions.limits}`],
       [

@@ -46,6 +46,28 @@ describe("pricing", () => {
     expect(document.activeElement.textContent).toBe("Monthly");
   });
 
+  it("switches to exact US-dollar prices for international clients", async () => {
+    const user = userEvent.setup();
+    await openPricing();
+    const currency = screen.getAllByRole("radiogroup", { name: "Currency" })[0];
+    await user.click(within(currency).getByRole("radio", { name: /USD/ }));
+    expect(price("essential")).toBe("$99");
+    expect(price("growth")).toBe("$199");
+    expect(price("business-pro")).toBe("$399");
+    expect(price("custom")).toBe("From $599");
+    expect(screen.getAllByText(/excl\. taxes/).length).toBeGreaterThan(0);
+    expect(localStorage.getItem("dtz-currency")).toBe("USD");
+
+    const billing = screen.getAllByRole("radiogroup", { name: "Billing period" })[0];
+    await user.click(within(billing).getByRole("radio", { name: "Annual" }));
+    expect(price("essential")).toBe("$990");
+    expect(price("growth")).toBe("$1,990");
+    expect(price("business-pro")).toBe("$3,990");
+
+    await user.click(within(currency).getByRole("radio", { name: /INR/ }));
+    expect(price("growth")).toBe("₹99,990");
+  });
+
   it("puts the shared-scope statement beside every plan comparison", async () => {
     await openPricing();
     const statements = screen.getAllByTestId("shared-scope-statement");
