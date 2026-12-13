@@ -55,10 +55,9 @@ export default function HomePage() {
                   <div className="group flex h-full flex-col overflow-hidden rounded-3xl border border-white/10 bg-surface transition-colors hover:border-brand/40">
                     <ServiceArt category={c.id} className="aspect-[40/26] border-b border-white/10 transition-transform duration-700 group-hover:scale-[1.03]" />
                     <div className="flex flex-1 flex-col p-7">
-                    <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-brand">
-                      <Icon className="h-4 w-4" aria-hidden="true" /> {String(i + 1).padStart(2, "0")}
-                    </span>
-                    <h3 className="mt-3 font-display text-xl font-semibold">{c.name}</h3>
+                    <h3 className="flex items-start gap-2.5 font-display text-xl font-semibold">
+                      <Icon className="mt-1 h-5 w-5 shrink-0 text-brand" aria-hidden="true" /> {c.name}
+                    </h3>
                     <ul className="mt-3 flex-1 space-y-1.5">
                       {c.services.map((slug) => (
                         <li key={slug}>
@@ -128,9 +127,6 @@ export default function HomePage() {
               <li key={step.title}>
                 <Reveal delay={i * 0.06} className="h-full">
                   <div className="relative h-full overflow-hidden rounded-3xl border border-white/10 bg-surface p-6">
-                    <span aria-hidden="true" className="pointer-events-none absolute -right-2 -top-5 select-none font-display text-[5.5rem] font-extrabold leading-none text-transparent bg-clip-text bg-gradient-to-b from-brand/25 to-transparent">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
                     <span className="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-brand to-aqua text-on-brand shadow-[0_8px_30px_-8px_var(--color-brand)]">
                       <Icon size={20} aria-hidden="true" />
                     </span>

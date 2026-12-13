@@ -77,9 +77,9 @@ export default function AboutPage() {
           <div className="rounded-3xl border border-white/10 bg-surface p-7">
             <Globe2 className="text-aqua" aria-hidden="true" />
             <ol className="mt-5 space-y-4">
-              {howToWorkWithUs.map((step, i) => (
+              {howToWorkWithUs.map((step) => (
                 <li key={step} className="flex gap-3 text-gray-200">
-                  <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-brand/50 text-sm font-semibold text-brand">{i + 1}</span>
+                  <Check size={18} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
                   <span>{step}</span>
                 </li>
               ))}
