@@ -7,7 +7,19 @@ import { track } from "../../lib/analytics";
 import Honeypot from "../ui/Honeypot";
 import { ChoiceGroup, Field } from "./FormFields";
 import ContactOptions from "./ContactOptions";
-import { PLAN_OPTIONS, REPLY_METHODS, BUSINESS_TYPES, TEAM_SIZES, validateLead } from "./leadSchema";
+import {
+  BUDGETS,
+  BUSINESS_TYPES,
+  CONTACT_METHODS,
+  OTHER_COUNTRIES,
+  PLAN_OPTIONS,
+  PRIORITY_COUNTRIES,
+  REPLY_METHODS,
+  SERVICE_OPTIONS,
+  TEAM_SIZES,
+  TIMELINES,
+  validateLead,
+} from "./leadSchema";
 
 const empty = {
   name: "",
@@ -24,13 +36,37 @@ const empty = {
   preferredTimes: "",
   preferredReply: "email",
   consent: false,
+  // international project form
+  country: "",
+  websiteUrl: "",
+  service: "",
+  budget: "",
+  budgetCurrency: "USD",
+  timeline: "",
+  timezone: "",
+  // honeypot (spam trap): never shown to people
   website: "",
 };
 
+const opt = (v, label = v) => (
+  <option key={v} value={v} className="bg-ink">
+    {label}
+  </option>
+);
+
+const visitorTimeZone = () => {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone ?? "";
+  } catch {
+    return "";
+  }
+};
 
 /**
- * Lead qualification form. `variant="full"` is the contact page form; `variant="compact"`
- * is the short form at the end of the home page.
+ * Lead forms.
+ *  - "project":      international project enquiry (contact page, global home page)
+ *  - "consultation": request a consultation time (when no booking calendar is connected)
+ *  - "full" / "compact" / "review": Devtreez India forms
  */
 export default function LeadForm({ variant = "full", formId = "contact", source = "contact", submitLabel = "Send enquiry", initial = {}, successEvent = "lead_form_submit" }) {
   const [form, setForm] = useState({ ...empty, ...initial });
@@ -39,15 +75,30 @@ export default function LeadForm({ variant = "full", formId = "contact", source 
   const [serverError, setServerError] = useState("");
   const [slow, setSlow] = useState(false);
   const started = useRef(false);
+  const human = useRef(false);
   const formRef = useRef(null);
   const full = variant === "full";
   const review = variant === "review";
+  const project = variant === "project";
+  const consultation = variant === "consultation";
+  const international = project || consultation;
+
+  // Pre-fill the visitor's time zone for consultation requests (they can change it).
+  // Done after hydration (not in the initial state) so the pre-rendered HTML still matches.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- syncing with the device's time zone
+    if (consultation) setForm((f) => (f.timezone ? f : { ...f, timezone: visitorTimeZone() }));
+  }, [consultation]);
 
   const onStart = () => {
     if (started.current) return;
     started.current = true;
     track("lead_form_start", { form_id: formId });
   };
+  const markHuman = () => {
+    human.current = true;
+  };
+
   // On a free-tier server the first request after a quiet spell can take a while; say so.
   useEffect(() => {
     if (status !== "sending") return;
@@ -70,12 +121,23 @@ export default function LeadForm({ variant = "full", formId = "contact", source 
       requestAnimationFrame(() => formRef.current?.querySelector('[aria-invalid="true"], fieldset[aria-describedby] input')?.focus());
       return;
     }
+    // Spam: submissions with no keyboard or pointer input at all are almost always bots.
+    // Show the normal success state but send nothing.
+    if (!human.current) {
+      setStatus("success");
+      return;
+    }
     setStatus("sending");
     try {
-      const { website, ...rest } = form;
-      await submitLead({ ...rest, website, source, formId });
+      const payload = { ...form, source, formId };
+      if (!international) {
+        for (const k of ["country", "websiteUrl", "service", "budget", "budgetCurrency", "timeline", "timezone"]) delete payload[k];
+      } else if (!payload.budget) {
+        delete payload.budgetCurrency;
+      }
+      await submitLead(payload);
       setStatus("success");
-      track(successEvent, { form_id: formId });
+      track(successEvent, { form_id: formId, ...(project && { service: form.service }) });
     } catch (error) {
       setStatus("error");
       setErrors(error.fields ?? {});
@@ -94,46 +156,134 @@ export default function LeadForm({ variant = "full", formId = "contact", source 
   }
 
   if (status === "success") {
+    const method = CONTACT_METHODS.find((r) => r.value === form.preferredReply)?.label.toLowerCase() ?? "email";
     return (
       <div role="status" className="rounded-3xl border border-brand/40 bg-brand/[0.08] p-8 text-center">
         <CheckCircle2 className="mx-auto h-14 w-14 text-brand" aria-hidden="true" />
         <h3 className="mt-5 font-display text-2xl font-bold">Thanks, {form.name.trim().split(" ")[0]}. We’ve got it.</h3>
         <p className="mt-3 text-gray-300">
-          {review
-            ? `This is a request, not a confirmed booking. We’ll reply by ${REPLY_METHODS.find((r) => r.value === form.preferredReply)?.label.toLowerCase()} within one business day to confirm a time.`
-            : `We’ll reply by ${REPLY_METHODS.find((r) => r.value === form.preferredReply)?.label.toLowerCase()} within one business day with next steps for your free Business Systems Review.`}
+          {review || consultation
+            ? `This is a request, not a confirmed booking. We’ll reply by ${method} within one business day to confirm a time.`
+            : project
+              ? `We’ll reply by ${method} within one business day with next steps and, if it helps, a time for a free consultation.`
+              : `We’ll reply by ${method} within one business day with next steps for your free Business Systems Review.`}
         </p>
       </div>
     );
   }
 
   return (
-    <form ref={formRef} method="post" onSubmit={submit} onFocus={onStart} noValidate aria-describedby={serverError ? `${formId}-server-error` : undefined} className="relative grid gap-5 sm:grid-cols-2">
-      <Field label="Your name" name="name" value={form.name} onChange={set("name")} error={errors.name} autoComplete="name" required />
-      <Field label="Work email" name="email" type="email" value={form.email} onChange={set("email")} error={errors.email} autoComplete="email" inputMode="email" required />
-      <Field label="Mobile / WhatsApp" name="phone" type="tel" optional={full ? undefined : true} value={form.phone} onChange={set("phone")} error={errors.phone} autoComplete="tel" inputMode="tel" hint={full ? "Optional, unless you’d like a call or WhatsApp reply." : undefined} />
-      <Field label="Company" name="company" value={form.company} onChange={set("company")} error={errors.company} autoComplete="organization" required />
+    <form
+      ref={formRef}
+      method="post"
+      onSubmit={submit}
+      onFocus={onStart}
+      onKeyDown={markHuman}
+      onPointerDown={markHuman}
+      noValidate
+      aria-describedby={serverError ? `${formId}-server-error` : undefined}
+      className="relative grid gap-5 sm:grid-cols-2"
+    >
+      <Field label={international ? "Full name" : "Your name"} name="name" value={form.name} onChange={set("name")} error={errors.name} autoComplete="name" required />
+      <Field label={project ? "Business email" : "Work email"} name="email" type="email" value={form.email} onChange={set("email")} error={errors.email} autoComplete="email" inputMode="email" required />
+
+      <Field
+        label={international ? "Company name" : "Company"}
+        name="company"
+        value={form.company}
+        onChange={set("company")}
+        error={errors.company}
+        autoComplete="organization"
+        optional={consultation || undefined}
+        required={!consultation}
+      />
+
+      {international && (
+        <Field label="Country" name="country" as="select" value={form.country} onChange={set("country")} error={errors.country} autoComplete="country-name" required>
+          <option value="" className="bg-ink">Choose your country</option>
+          <optgroup label="Common">{PRIORITY_COUNTRIES.map((c) => opt(c))}</optgroup>
+          <optgroup label="All countries">{OTHER_COUNTRIES.map((c) => opt(c))}</optgroup>
+        </Field>
+      )}
+
+      <Field
+        label={international ? "Phone / WhatsApp" : "Mobile / WhatsApp"}
+        name="phone"
+        type="tel"
+        optional={full ? undefined : true}
+        value={form.phone}
+        onChange={set("phone")}
+        error={errors.phone}
+        autoComplete="tel"
+        inputMode="tel"
+        hint={full || international ? "Include the country code. Needed only for a call or WhatsApp reply." : undefined}
+      />
+
+      {project && (
+        <>
+          <Field label="Website" name="websiteUrl" optional value={form.websiteUrl} onChange={set("websiteUrl")} error={errors.websiteUrl} autoComplete="url" inputMode="url" placeholder="example.com" />
+          <Field label="Service you’re interested in" name="service" as="select" value={form.service} onChange={set("service")} error={errors.service} required>
+            <option value="" className="bg-ink">Choose a service</option>
+            {SERVICE_OPTIONS.map((s) => opt(s))}
+          </Field>
+          <Field label="Expected timeline" name="timeline" as="select" optional value={form.timeline} onChange={set("timeline")} error={errors.timeline}>
+            <option value="" className="bg-ink">Choose one</option>
+            {TIMELINES.map((t) => opt(t))}
+          </Field>
+          <ChoiceGroup
+            legend="Budget currency"
+            name="budgetCurrency"
+            type="radio"
+            columns="grid-cols-2"
+            options={[
+              { value: "USD", label: "US dollars (USD)" },
+              { value: "INR", label: "Indian rupees (INR)" },
+            ]}
+            value={form.budgetCurrency}
+            onChange={(budgetCurrency) => setForm((f) => ({ ...f, budgetCurrency, budget: "" }))}
+          />
+          <Field label="Estimated project budget" name="budget" as="select" value={form.budget} onChange={set("budget")} error={errors.budget} required>
+            <option value="" className="bg-ink">Choose a range</option>
+            {BUDGETS[form.budgetCurrency].map((b) => opt(b))}
+          </Field>
+        </>
+      )}
+
+      {consultation && (
+        <>
+          <Field label="Your time zone" name="timezone" value={form.timezone} onChange={set("timezone")} error={errors.timezone} hint="Detected from your device; change it if needed." />
+          <Field label="Topic" name="service" as="select" optional value={form.service} onChange={set("service")} error={errors.service}>
+            <option value="" className="bg-ink">Choose a topic</option>
+            {SERVICE_OPTIONS.map((s) => opt(s))}
+          </Field>
+          <Field
+            label="Preferred days and times"
+            name="preferredTimes"
+            className="sm:col-span-2"
+            value={form.preferredTimes}
+            onChange={set("preferredTimes")}
+            error={errors.preferredTimes}
+            placeholder="e.g. Tue or Wed, 9:00–11:00 my time"
+            hint="Calls are 20–30 minutes by video. We’ll confirm a time that overlaps with your working day."
+            required
+          />
+        </>
+      )}
 
       {full && (
         <>
           <Field label="City and country" name="city" optional value={form.city} onChange={set("city")} error={errors.city} autoComplete="address-level2" />
           <Field label="Business type" name="businessType" as="select" optional value={form.businessType} onChange={set("businessType")} error={errors.businessType}>
             <option value="" className="bg-ink">Choose one</option>
-            {BUSINESS_TYPES.map((t) => (
-              <option key={t} className="bg-ink">{t}</option>
-            ))}
+            {BUSINESS_TYPES.map((t) => opt(t))}
           </Field>
           <Field label="Team size" name="teamSize" as="select" optional value={form.teamSize} onChange={set("teamSize")} error={errors.teamSize}>
             <option value="" className="bg-ink">Choose one</option>
-            {TEAM_SIZES.map((t) => (
-              <option key={t} className="bg-ink">{t} people</option>
-            ))}
+            {TEAM_SIZES.map((t) => opt(t, `${t} people`))}
           </Field>
           <Field label="Plan interest / budget" name="planInterest" as="select" optional value={form.planInterest} onChange={set("planInterest")} error={errors.planInterest}>
             <option value="" className="bg-ink">Choose one</option>
-            {PLAN_OPTIONS.map((p) => (
-              <option key={p} className="bg-ink">{p}</option>
-            ))}
+            {PLAN_OPTIONS.map((p) => opt(p))}
           </Field>
           <ChoiceGroup
             legend="What do you need help with?"
@@ -176,25 +326,26 @@ export default function LeadForm({ variant = "full", formId = "contact", source 
       )}
 
       <Field
-        label={review ? "Anything we should know beforehand?" : "What’s getting in the way of growth?"}
+        label={project ? "Project description" : review || consultation ? "Anything we should know beforehand?" : "What’s getting in the way of growth?"}
         name="message"
         as="textarea"
-        rows={full ? 5 : 4}
+        rows={full || project ? 5 : 4}
         className="sm:col-span-2"
         value={form.message}
         onChange={set("message")}
         error={errors.message}
-        optional={review || undefined}
-        required={!review}
+        optional={review || consultation || undefined}
+        required={!(review || consultation)}
+        placeholder={project ? "What do you want to build or automate? Who is it for, and what does success look like?" : undefined}
       />
 
       <ChoiceGroup
-        legend="How should we reply?"
+        legend={international ? "Preferred contact method" : "How should we reply?"}
         name="preferredReply"
         type="radio"
         className="sm:col-span-2"
-        columns="grid-cols-3"
-        options={REPLY_METHODS}
+        columns={international ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"}
+        options={international ? CONTACT_METHODS : REPLY_METHODS}
         value={form.preferredReply}
         onChange={(preferredReply) => setForm((f) => ({ ...f, preferredReply }))}
         error={errors.preferredReply}

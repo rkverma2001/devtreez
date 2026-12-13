@@ -1,10 +1,10 @@
 import Reveal from "./Reveal";
 
 /** Plain section with an optional eyebrow, H2 and intro, used across the inner pages. */
-export default function Section({ id, eyebrow, title, intro, children, className = "", width = "max-w-7xl", align = "left" }) {
+export default function Section({ id, eyebrow, title, intro, children, className = "", width = "max-w-7xl", align = "left", tone }) {
   const headId = id ? `${id}-heading` : undefined;
   return (
-    <section id={id} aria-labelledby={headId} className={`scroll-mt-28 py-16 lg:py-24 ${className}`}>
+    <section id={id} aria-labelledby={headId} className={`scroll-mt-28 py-16 lg:py-24 ${tone === "light" ? "tone-light bg-ink text-white" : ""} ${className}`}>
       <div className={`${width} mx-auto px-4 sm:px-6 lg:px-8`}>
         {(eyebrow || title) && (
           <Reveal className={`max-w-3xl ${align === "center" ? "mx-auto text-center" : ""}`}>

@@ -1,5 +1,4 @@
 import { track } from "../../lib/analytics";
-import CurrencyToggle from "./CurrencyToggle";
 
 const options = [
   { value: "monthly", label: "Monthly" },
@@ -25,7 +24,6 @@ export default function BillingToggle({ billing, onChange, location = "pricing" 
 
   return (
     <div className="flex flex-col items-center gap-2">
-      <div className="flex flex-wrap items-center justify-center gap-3">
       <div role="radiogroup" aria-label="Billing period" className="inline-flex rounded-full border border-white/15 bg-white/5 p-1">
         {options.map((o) => (
           <button
@@ -45,9 +43,7 @@ export default function BillingToggle({ billing, onChange, location = "pricing" 
           </button>
         ))}
       </div>
-      <CurrencyToggle location={location} />
-      </div>
-      <p className="text-xs text-gray-400">Annual: 12 months for the price of 10, paid upfront. ₹ for clients in India, $ for international clients.</p>
+      <p className="text-xs text-gray-400">Annual: 12 months for the price of 10, paid upfront.</p>
     </div>
   );
 }

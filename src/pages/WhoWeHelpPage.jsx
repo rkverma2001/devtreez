@@ -76,7 +76,7 @@ export default function WhoWeHelpPage() {
         </div>
       </Section>
 
-      <ReviewCta title="Recognise your business here?" location="who_we_help_cta" />
+      <ReviewCta market="india" title="Recognise your business here?" location="who_we_help_cta" />
     </>
   );
 }

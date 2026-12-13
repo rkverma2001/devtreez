@@ -22,28 +22,25 @@ const HeroSection = () => {
 
       <motion.div style={{ y: contentY, opacity: fade }} className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         <div className="max-w-4xl">
-          <p className="text-xs sm:text-sm font-semibold tracking-[0.14em] text-brand">
-            MANAGED BUSINESS SYSTEMS FOR SMEs IN INDIA AND WORLDWIDE
-          </p>
+          <p className="text-xs sm:text-sm font-semibold tracking-[0.14em] text-brand">TECHNOLOGY &amp; AI AUTOMATION PARTNER</p>
 
           <motion.h1
             id="hero-heading"
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-6 font-display text-[2.15rem] leading-[1.1] sm:text-5xl lg:text-[clamp(3rem,min(4.6vw,7.4vh),4.5rem)] font-bold tracking-tight"
+            className="mt-6 font-display text-[2.3rem] leading-[1.08] sm:text-6xl lg:text-[clamp(3.25rem,min(5vw,8vh),5rem)] font-bold tracking-tight"
           >
-            One partner to set up, run and grow <span className="text-brand">your business systems.</span>
+            Build Smarter. Automate Faster. <span className="text-brand">Scale Without Limits.</span>
           </motion.h1>
 
           <motion.p
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.3 }}
-            className="mt-6 max-w-3xl text-lg sm:text-xl text-gray-200 leading-relaxed"
+            className="mt-6 max-w-2xl text-lg sm:text-xl text-gray-200 leading-relaxed"
           >
-            From business-setup coordination and managed IT to CRM, digital growth, custom software and practical AI automation, Devtreez
-            keeps the moving parts connected.
+            We help ambitious businesses build digital products, automate operations with AI and scale through intelligent software solutions.
           </motion.p>
 
           <motion.div
@@ -54,22 +51,23 @@ const HeroSection = () => {
           >
             <Link
               to={PRIMARY_CTA.to}
-              onClick={() => track("book_review_click", { location: "hero" })}
+              onClick={() => track("book_consultation_click", { location: "hero" })}
               className="group min-h-12 inline-flex items-center justify-center gap-2 rounded-full bg-brand px-7 py-4 font-semibold text-on-brand transition-colors hover:bg-volt"
             >
               {PRIMARY_CTA.label}
               <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" aria-hidden="true" />
             </Link>
             <Link
-              to="/pricing"
+              to="/services"
+              onClick={() => track("cta_click", { cta: "explore_solutions", location: "hero" })}
               className="min-h-12 inline-flex items-center justify-center rounded-full border border-white/25 bg-ink/40 px-7 py-4 font-semibold backdrop-blur-sm hover:border-brand/60 hover:text-brand transition-colors"
             >
-              See plans &amp; pricing
+              Explore Our Solutions
             </Link>
           </motion.div>
 
-          <p className="mt-6 max-w-2xl text-sm text-gray-300">
-            For founders and growing SMEs. Clear scope. One accountable team. Taxes and third-party charges extra where applicable.
+          <p className="mt-6 max-w-2xl text-sm text-gray-300" data-testid="hero-trust">
+            Remote-first technology partner | Serving businesses worldwide | Based in India.
           </p>
         </div>
       </motion.div>

@@ -40,7 +40,9 @@ html {
  * accents get darker so text keeps WCAG AA contrast on white). The theme is chosen by the
  * inline script in index.html (saved choice, else dark) before first paint.
  */
-:root[data-theme="light"] {
+/* `.tone-light` applies the same palette to one section: light bands on dark-theme pages. */
+:root[data-theme="light"],
+.tone-light {
   color-scheme: light;
   /* Pure white page and cards; structure comes from borders, not tinted panels. */
   --color-ink: #ffffff;
@@ -65,7 +67,7 @@ html {
 }
 
 /* Light mode keeps every panel white: subtle tinted fills from the dark design are neutralised. */
-:root[data-theme="light"]
+:is(:root[data-theme="light"], .tone-light)
   :is(
     [class~="bg-brand/5"], [class~="bg-brand/10"], [class~="bg-brand/15"],
     [class~="bg-brand/[0.06]"], [class~="bg-brand/[0.07]"], [class~="bg-brand/[0.08]"],
@@ -76,9 +78,16 @@ html {
 }
 
 /* Cards get a soft shadow on white so they stand apart without a coloured background. */
-:root[data-theme="light"] :is([class~="bg-surface"]) {
+:is(:root[data-theme="light"], .tone-light) :is([class~="bg-surface"]) {
   box-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 4px 16px rgb(15 23 42 / 0.04);
 }
+
+/* In the dark theme a light band is a soft off-white so it reads as a deliberate section.
+   In the light theme it stays pure white like the rest of the page. */
+:root:not([data-theme="light"]) .tone-light {
+  --color-ink: #f8fafc;
+}
+
 
 body {
   @apply bg-ink text-white font-sans antialiased;

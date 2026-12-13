@@ -10,13 +10,13 @@ const EXACT_REGULATED =
   "Devtreez coordinates operational requirements and connects you with appropriate independent professionals where required. Regulated legal, tax, accounting, audit, company-secretarial, and financial services are not provided as part of the Devtreez subscription unless separately contracted with an eligible professional/partner. Devtreez does not provide legal, tax, accounting, investment, or financial advice.";
 
 async function openPricing() {
-  renderApp("/pricing");
-  await screen.findByRole("heading", { level: 1 });
+  renderApp("/india/plans");
+  await screen.findByRole("heading", { level: 1 }, { timeout: 5000 });
 }
 
 const price = (id) => screen.getAllByTestId(`price-${id}`)[0].textContent;
 
-describe("pricing", () => {
+describe("Devtreez India plans (INR)", () => {
   it("keeps the exact commercial statements", () => {
     expect(SHARED_SCOPE_STATEMENT).toBe(EXACT_SCOPE);
     expect(REGULATED_SERVICES_NOTICE).toBe(EXACT_REGULATED);
@@ -44,28 +44,6 @@ describe("pricing", () => {
     await user.keyboard("{ArrowLeft}");
     expect(price("essential")).toBe("₹4,999");
     expect(document.activeElement.textContent).toBe("Monthly");
-  });
-
-  it("switches to exact US-dollar prices for international clients", async () => {
-    const user = userEvent.setup();
-    await openPricing();
-    const currency = screen.getAllByRole("radiogroup", { name: "Currency" })[0];
-    await user.click(within(currency).getByRole("radio", { name: /USD/ }));
-    expect(price("essential")).toBe("$99");
-    expect(price("growth")).toBe("$199");
-    expect(price("business-pro")).toBe("$399");
-    expect(price("custom")).toBe("From $599");
-    expect(screen.getAllByText(/excl\. taxes/).length).toBeGreaterThan(0);
-    expect(localStorage.getItem("dtz-currency")).toBe("USD");
-
-    const billing = screen.getAllByRole("radiogroup", { name: "Billing period" })[0];
-    await user.click(within(billing).getByRole("radio", { name: "Annual" }));
-    expect(price("essential")).toBe("$990");
-    expect(price("growth")).toBe("$1,990");
-    expect(price("business-pro")).toBe("$3,990");
-
-    await user.click(within(currency).getByRole("radio", { name: /INR/ }));
-    expect(price("growth")).toBe("₹99,990");
   });
 
   it("puts the shared-scope statement beside every plan comparison", async () => {
@@ -110,9 +88,9 @@ describe("pricing", () => {
     expect(list.className).toMatch(/^grid sm:grid-cols-2 xl:grid-cols-4/);
   });
 
-  it("the home page previews prices with its own toggle", async () => {
+  it("the India home page previews prices with its own toggle", async () => {
     const user = userEvent.setup();
-    renderApp("/");
+    renderApp("/india");
     await screen.findAllByRole("heading", { level: 1 });
     expect(price("growth")).toBe("₹9,999");
     await user.click(screen.getByRole("radio", { name: "Annual" }));

@@ -1,10 +1,21 @@
 rules_version = '2';
 
-// Website enquiries. The public website may only CREATE a lead with the expected fields;
-// nobody can read, change or delete leads through the website. View them in the Firebase
-// console (Firestore Database > leads), which uses your Google account, not these rules.
+// Devtreez Firestore rules.
+//  - leads:        the public website may only CREATE a lead with the expected fields. Admins can
+//                  read leads and change their status/notes; nobody can delete them from the website.
+//  - config/site:  admin-editable pricing and display settings. Anyone may read; only admins write,
+//                  and every value is validated here (server-side).
+//  - everything else is closed.
+// Admins are signed in with Firebase Authentication (Google) using an email on ADMIN_EMAILS.
+// To change admins, edit isAdmin() and redeploy the rules.
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in ['hello@devtreez.com'];
+    }
 
     function optString(data, key, maxLen) {
       return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
@@ -28,6 +39,7 @@ service cloud.firestore {
       return data.keys().hasOnly([
           'name', 'email', 'phone', 'company', 'city', 'businessType', 'teamSize', 'needs', 'currentTools',
           'planInterest', 'preferredReply', 'preferredTimes', 'message', 'consent', 'source', 'formId', 'page',
+          'country', 'websiteUrl', 'service', 'budget', 'budgetCurrency', 'timeline', 'timezone',
           'attribution', 'status', 'createdAt'
         ])
         && data.keys().hasAll(['name', 'email', 'consent', 'source', 'status', 'createdAt'])
@@ -36,7 +48,7 @@ service cloud.firestore {
         && data.consent == true
         && data.status == 'new'
         && data.createdAt == request.time
-        && data.source in ['contact', 'home', 'review-request', 'chat']
+        && data.source in ['contact', 'home', 'review-request', 'consultation', 'chat']
         && optString(data, 'phone', 20)
         && optString(data, 'company', 160)
         && optString(data, 'city', 80)
@@ -48,14 +60,108 @@ service cloud.firestore {
         && optString(data, 'message', 5000)
         && optString(data, 'formId', 60)
         && optString(data, 'page', 300)
-        && (!('preferredReply' in data) || data.preferredReply in ['email', 'phone', 'whatsapp'])
+        && optString(data, 'country', 80)
+        && optString(data, 'websiteUrl', 300)
+        && optString(data, 'service', 80)
+        && optString(data, 'budget', 40)
+        && optString(data, 'timeline', 40)
+        && optString(data, 'timezone', 60)
+        && (!('budgetCurrency' in data) || data.budgetCurrency in ['USD', 'INR'])
+        && (!('preferredReply' in data) || data.preferredReply in ['email', 'phone', 'whatsapp', 'video'])
         && (!('needs' in data) || (data.needs is list && data.needs.size() <= 6))
         && validAttribution(data);
     }
 
+    // Admin edits: only status, notes and updatedAt may change.
+    function validLeadUpdate() {
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      return changed.hasOnly(['status', 'notes', 'updatedAt', 'updatedBy'])
+        && request.resource.data.status in ['new', 'contacted', 'qualified', 'proposal', 'won', 'lost', 'spam']
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.updatedBy == request.auth.token.email
+        && (!('notes' in request.resource.data) || (request.resource.data.notes is list && request.resource.data.notes.size() <= 100));
+    }
+
     match /leads/{leadId} {
       allow create: if validLead(request.resource.data);
-      allow read, update, delete: if false;
+      allow read: if isAdmin();
+      allow update: if isAdmin() && validLeadUpdate();
+      allow delete: if false;
+    }
+
+    function validPrice(n) {
+      return (n is int || n is float) && n > 0 && n < 1000000;
+    }
+
+    function validTier(t, id) {
+      return !(id in t) || (t[id] is map && t[id].keys().hasOnly(['basePrice']) && validPrice(t[id].basePrice));
+    }
+
+    function validTiers(t) {
+      return t.keys().hasOnly(['starter-website', 'business-website', 'professional-website', 'ecommerce-development', 'basic-automation', 'business-automation', 'ai-agent-development', 'enterprise-ai', 'basic-crm', 'advanced-crm', 'custom-business-software', 'mobile-app', 'digital-marketing', 'managed-it'])
+        && validTier(t, 'starter-website')
+        && validTier(t, 'business-website')
+        && validTier(t, 'professional-website')
+        && validTier(t, 'ecommerce-development')
+        && validTier(t, 'basic-automation')
+        && validTier(t, 'business-automation')
+        && validTier(t, 'ai-agent-development')
+        && validTier(t, 'enterprise-ai')
+        && validTier(t, 'basic-crm')
+        && validTier(t, 'advanced-crm')
+        && validTier(t, 'custom-business-software')
+        && validTier(t, 'mobile-app')
+        && validTier(t, 'digital-marketing')
+        && validTier(t, 'managed-it');
+    }
+
+    function validInrText(v) {
+      return v is string && v.size() <= 20 && v.matches('^(from )?₹[0-9,]+$');
+    }
+
+    function validPlan(p, id) {
+      return !(id in p) || (
+        p[id] is map && p[id].keys().hasOnly(['monthlyPrice', 'annualPrice'])
+        && (!('monthlyPrice' in p[id]) || validInrText(p[id].monthlyPrice))
+        && (!('annualPrice' in p[id]) || validInrText(p[id].annualPrice))
+      );
+    }
+
+    function validPlans(p) {
+      return p.keys().hasOnly(['essential', 'growth', 'business-pro', 'custom'])
+        && validPlan(p, 'essential')
+        && validPlan(p, 'growth')
+        && validPlan(p, 'business-pro')
+        && validPlan(p, 'custom');
+    }
+
+    function validConfig(data) {
+      return data.keys().hasOnly(['global', 'india', 'currency', 'updatedAt', 'updatedBy'])
+        && data.updatedAt == request.time
+        && data.updatedBy == request.auth.token.email
+        && (!('global' in data) || (
+          data.global is map
+          && data.global.keys().hasOnly(['tiers', 'featuredServices'])
+          && (!('tiers' in data.global) || (data.global.tiers is map && validTiers(data.global.tiers)))
+          && (!('featuredServices' in data.global) || (data.global.featuredServices is list && data.global.featuredServices.size() <= 12))
+        ))
+        && (!('india' in data) || (
+          data.india is map
+          && data.india.keys().hasOnly(['plans'])
+          && (!('plans' in data.india) || (data.india.plans is map && validPlans(data.india.plans)))
+        ))
+        && (!('currency' in data) || (
+          data.currency is map
+          && data.currency.keys().hasOnly(['default', 'supported'])
+          && (!('default' in data.currency) || data.currency['default'] in ['USD', 'INR', 'GBP', 'EUR', 'CAD', 'AUD', 'AED', 'SGD', 'NZD', 'CHF', 'JPY', 'SAR'])
+          && (!('supported' in data.currency) || (data.currency.supported is list && data.currency.supported.size() <= 12))
+        ));
+    }
+
+    match /config/site {
+      allow read: if true;
+      allow create, update: if isAdmin() && validConfig(request.resource.data);
+      allow delete: if false;
     }
 
     // Everything else is closed.

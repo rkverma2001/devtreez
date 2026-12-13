@@ -1,5 +1,5 @@
-import { comparisonRows, plans, planPrice } from "../../data/plans";
-import { useCurrency } from "../../lib/currency";
+import { comparisonRows, plans as defaultPlans, planPrice } from "../../data/plans";
+import { useIndiaPlans } from "../../lib/siteConfig";
 import Accordion from "../ui/Accordion";
 import { SharedScopeStatement } from "./PlanCards";
 
@@ -8,7 +8,7 @@ import { SharedScopeStatement } from "./PlanCards";
  * accordion panel per plan listing every row, so nothing is clipped horizontally.
  */
 export default function PlanComparison({ billing }) {
-  const currency = useCurrency();
+  const plans = useIndiaPlans(defaultPlans);
   return (
     <div>
       <SharedScopeStatement className="mb-8" />
@@ -21,7 +21,7 @@ export default function PlanComparison({ billing }) {
             <tr className="bg-white/[0.04]">
               <th scope="col" className="w-[19%] p-4 text-left text-gray-400 font-semibold">Plan</th>
               {plans.map((p) => {
-                const price = planPrice(p, billing, currency);
+                const price = planPrice(p, billing);
                 return (
                   <th key={p.id} scope="col" className={`p-4 text-left align-top ${p.featured ? "bg-brand/10" : ""}`}>
                     <span className="block font-display text-lg font-bold text-white">{p.name}</span>
@@ -51,7 +51,7 @@ export default function PlanComparison({ billing }) {
         <Accordion
           defaultOpen={1}
           items={plans.map((p) => {
-            const price = planPrice(p, billing, currency);
+            const price = planPrice(p, billing);
             return {
               id: p.id,
               title: `${p.name} — ${price.amount ? `${price.amount}${price.unit === "/month" ? "/month" : "/year"}` : price.note}`,

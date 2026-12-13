@@ -1,20 +1,18 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Check, X } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import HeroSection from "../components/hero/HeroSection";
 import Section from "../components/ui/Section";
 import Reveal from "../components/ui/Reveal";
 import Accordion from "../components/ui/Accordion";
-import BillingToggle from "../components/pricing/BillingToggle";
-import PlanCards from "../components/pricing/PlanCards";
-import { AiAllowance, RegulatedNotice, StartsSeparately } from "../components/pricing/ScopeSections";
 import ProjectCard from "../components/projects/ProjectCard";
 import LeadForm from "../components/forms/LeadForm";
 import ContactOptions from "../components/forms/ContactOptions";
-import { solutions } from "../data/solutions";
-import { segments } from "../data/segments";
-import { homeFaqs } from "../data/plans";
-import { homeProblem, projects, rhythm } from "../data/siteContent";
+import { Price, PriceDisclosure } from "../components/currency/Price";
+import { getService, serviceCategories, tierList } from "../data/globalServices";
+import { industries } from "../data/industries";
+import { deliveryPrinciples, deliveryProcess, globalFaqs } from "../data/globalContent";
+import { featuredProjects } from "../data/siteContent";
+import { useTierOverrides } from "../lib/siteConfig";
 
 function MoreLink({ to, children }) {
   return (
@@ -24,79 +22,99 @@ function MoreLink({ to, children }) {
   );
 }
 
-export default function HomePage() {
-  const [billing, setBilling] = useState("monthly");
+const AI_POINTS = [
+  "AI customer support and voice agents grounded in your own content",
+  "Lead qualification, email triage and document processing",
+  "Workflow automation across the tools you already use",
+  "A person stays in control: logs, reviews and hand-offs built in",
+];
 
+export default function HomePage() {
+  const overrides = useTierOverrides();
   return (
     <>
-      {/* 1. Hero */}
       <HeroSection />
 
-      {/* 2. Problem / solution */}
-      <Section id="problem" eyebrow="The problem" title="Growing businesses run on too many disconnected parts.">
-        <div className="grid md:grid-cols-2 gap-5">
-          <Reveal>
-            <div className="h-full rounded-3xl border border-white/10 bg-surface p-7">
-              <h3 className="font-display text-xl font-semibold text-gray-200">Today</h3>
-              <ul className="mt-5 space-y-3">
-                {homeProblem.before.map((item) => (
-                  <li key={item} className="flex gap-3 text-lg text-gray-300">
-                    <X size={20} className="mt-1 shrink-0 text-red-400" aria-hidden="true" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </Reveal>
-          <Reveal delay={0.1}>
-            <div className="h-full rounded-3xl border border-brand/40 bg-brand/[0.07] p-7">
-              <h3 className="font-display text-xl font-semibold">With Devtreez</h3>
-              <ul className="mt-5 space-y-3">
-                {homeProblem.after.map((item) => (
-                  <li key={item} className="flex gap-3 text-lg text-gray-100">
-                    <Check size={20} className="mt-1 shrink-0 text-brand" aria-hidden="true" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </Reveal>
-        </div>
-      </Section>
-
-      {/* 3. Six outcome cards */}
-      <Section id="solutions" eyebrow="Solutions" title="Six areas. One plan. One accountable team.">
+      {/* Services */}
+      <Section
+        id="services"
+        eyebrow="What we do"
+        title="Technology services for ambitious businesses."
+        intro="Digital products, AI-powered automation, custom software and the systems that hold them together, delivered by one remote-first team."
+      >
         <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {solutions.map((s, i) => {
-            const Icon = s.icon;
+          {serviceCategories.map((c, i) => {
+            const Icon = c.icon;
+            const [from] = tierList(c.tiers, overrides);
             return (
-              <li key={s.slug}>
+              <li key={c.id}>
                 <Reveal delay={(i % 3) * 0.06} className="h-full">
-                  <Link
-                    to={`/solutions/${s.slug}`}
-                    className="group flex h-full flex-col rounded-3xl border border-white/10 bg-surface p-7 transition-colors hover:border-brand/50"
-                  >
+                  <div className="flex h-full flex-col rounded-3xl border border-white/10 bg-surface p-7">
                     <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-brand/30 bg-brand/10">
                       <Icon className="h-6 w-6 text-brand" aria-hidden="true" />
                     </span>
-                    <h3 className="mt-5 font-display text-xl font-semibold">{s.name}</h3>
-                    <p className="mt-3 flex-1 text-gray-300 leading-relaxed">{s.outcome}</p>
-                    <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-brand">
-                      Learn more <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" aria-hidden="true" />
-                      <span className="sr-only">about {s.name}</span>
-                    </span>
-                  </Link>
+                    <h3 className="mt-5 font-display text-xl font-semibold">{c.name}</h3>
+                    <ul className="mt-3 flex-1 space-y-1.5">
+                      {c.services.map((slug) => (
+                        <li key={slug}>
+                          <Link to={`/services/${slug}`} className="inline-flex min-h-9 items-center gap-1.5 text-gray-300 hover:text-brand">
+                            {getService(slug).name} <ArrowRight size={13} aria-hidden="true" />
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="mt-5 text-sm text-gray-400">
+                      From <Price usd={from.basePrice} plus={from.plus} unit={from.unit} className="font-semibold text-gray-100" />
+                    </p>
+                  </div>
                 </Reveal>
               </li>
             );
           })}
         </ul>
+        <MoreLink to="/services">Explore all services</MoreLink>
       </Section>
 
-      {/* 4. How it works */}
-      <Section id="how-it-works" eyebrow="How it works" title="Assess → Prioritise → Set up / coordinate → Manage → Review.">
+      {/* AI automation */}
+      <Section id="ai" eyebrow="AI-powered automation" title="Automate the work that slows your team down.">
+        <div className="grid lg:grid-cols-2 gap-10 items-center">
+          <Reveal>
+            <ul className="space-y-4">
+              {AI_POINTS.map((p) => (
+                <li key={p} className="flex gap-3 text-lg text-gray-200">
+                  <Check className="mt-1 shrink-0 text-brand" size={20} aria-hidden="true" />
+                  <span>{p}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link to="/services/ai-automation" className="min-h-11 inline-flex items-center rounded-full bg-brand px-6 font-semibold text-on-brand hover:bg-volt">
+                AI automation services
+              </Link>
+              <Link to="/services/ai-agent-development" className="min-h-11 inline-flex items-center rounded-full border border-white/20 px-6 font-semibold hover:border-brand/60 hover:text-brand">
+                AI agent development
+              </Link>
+            </div>
+          </Reveal>
+          <Reveal delay={0.1}>
+            <div className="rounded-3xl border border-white/10 bg-surface p-7">
+              <p className="text-sm font-semibold text-gray-200">Implementation and running costs, kept separate</p>
+              <p className="mt-3 text-gray-300 leading-relaxed">
+                Our price covers designing, building and testing your automation. AI model usage, automation platforms and messaging fees are billed
+                by those providers, and we estimate them for you upfront.
+              </p>
+              <Link to="/work" className="mt-5 inline-flex min-h-11 items-center gap-2 font-semibold text-brand">
+                Try the AI concept demos <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            </div>
+          </Reveal>
+        </div>
+      </Section>
+
+      {/* Process */}
+      <Section id="process" eyebrow="How we work" title="Discover → Plan → Build → Launch → Support.">
         <ol className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
-          {rhythm.map((step, i) => {
+          {deliveryProcess.map((step, i) => {
             const Icon = step.icon;
             return (
               <li key={step.title}>
@@ -111,63 +129,49 @@ export default function HomePage() {
             );
           })}
         </ol>
-        <MoreLink to="/how-it-works">See how it works</MoreLink>
       </Section>
 
-      {/* 5. Price preview */}
-      <Section id="pricing" eyebrow="Plans & pricing" title="Simple monthly plans. Choose a plan after a free review.">
-        <div className="mb-10">
-          <BillingToggle billing={billing} onChange={setBilling} location="home" />
+      {/* Pricing preview */}
+      <Section id="pricing" eyebrow="Pricing" title="Clear starting prices. Final quote after a free consultation.">
+        <div className="overflow-hidden rounded-3xl border border-white/10">
+          <table className="w-full text-left text-sm sm:text-base">
+            <caption className="sr-only">Starting prices by service</caption>
+            <thead className="bg-white/[0.04] text-gray-400">
+              <tr>
+                <th scope="col" className="px-5 py-3 font-semibold">Service</th>
+                <th scope="col" className="px-5 py-3 font-semibold text-right">Starting from</th>
+              </tr>
+            </thead>
+            <tbody>
+              {serviceCategories.map((c) => {
+                const [from] = tierList(c.tiers, overrides);
+                return (
+                  <tr key={c.id} className="border-t border-white/5">
+                    <th scope="row" className="px-5 py-4 font-medium text-gray-200">{c.name}</th>
+                    <td className="px-5 py-4 text-right font-semibold tabular-nums">
+                      <Price usd={from.basePrice} plus={from.plus} unit={from.unit} testId={`home-price-${c.id}`} />
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
-        <PlanCards billing={billing} location="home" compact />
-        <div className="text-center">
-          <MoreLink to="/pricing">Compare plans in detail</MoreLink>
-        </div>
+        <PriceDisclosure className="mt-4" />
+        <MoreLink to="/pricing">See full pricing</MoreLink>
       </Section>
 
-      {/* 6. AI in every plan */}
-      <Section id="ai" eyebrow="AI in every plan" title="Practical AI automation, with a person in control.">
-        <AiAllowance showExamples={false} />
-      </Section>
-
-      {/* 7. What starts separately */}
-      <Section id="separately" eyebrow="What starts separately" title="No surprises about what’s included.">
-        <StartsSeparately />
-        <RegulatedNotice className="mt-6" />
-      </Section>
-
-      {/* 8. Engineering credibility */}
-      <Section
-        id="work"
-        eyebrow="Engineering credibility"
-        title="Engineering you can try for yourself."
-        intro="Interactive concept demos built in-house with simulated data. They show how we approach AI, data and software; they are not client projects."
-      >
-        <ul className="grid md:grid-cols-3 gap-6">
-          {projects.slice(0, 3).map((p, i) => (
-            <li key={p.slug}>
-              <ProjectCard project={p} index={i} location="home" className="h-full" />
-            </li>
-          ))}
-        </ul>
-        <MoreLink to="/work">See all work &amp; demos</MoreLink>
-      </Section>
-
-      {/* 9. Who we help */}
-      <Section id="who-we-help" eyebrow="Who we help" title="Built for founders and growing SMEs.">
-        <ul className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
-          {segments.map((seg) => {
-            const Icon = seg.icon;
+      {/* Industries */}
+      <Section id="industries" eyebrow="Industries" title="Solutions shaped around your industry.">
+        <ul className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {industries.map((ind) => {
+            const Icon = ind.icon;
             return (
-              <li key={seg.id}>
-                <Link
-                  to="/who-we-help"
-                  state={{ scrollTo: seg.id }}
-                  className="flex h-full min-h-11 flex-col gap-3 rounded-3xl border border-white/10 bg-surface p-6 hover:border-brand/50 transition-colors"
-                >
+              <li key={ind.slug}>
+                <Link to={`/industries/${ind.slug}`} className="flex h-full flex-col gap-3 rounded-3xl border border-white/10 bg-surface p-6 hover:border-brand/50 transition-colors">
                   <Icon className="text-brand" aria-hidden="true" />
-                  <span className="font-display text-lg font-semibold">{seg.name}</span>
-                  <span className="text-sm text-gray-400">{seg.challenges[0]}</span>
+                  <span className="font-display text-lg font-semibold">{ind.name}</span>
+                  <span className="text-sm text-gray-400">{ind.summary}</span>
                 </Link>
               </li>
             );
@@ -175,21 +179,68 @@ export default function HomePage() {
         </ul>
       </Section>
 
-      {/* 10. FAQ */}
-      <Section id="faq" eyebrow="FAQ" title="Common questions." width="max-w-4xl">
-        <Accordion items={homeFaqs.map((f) => ({ id: f.q, title: f.q, content: f.a }))} />
+      {/* Work */}
+      <Section
+        id="work"
+        eyebrow="Work & demos"
+        title="See our engineering in action."
+        intro="Interactive concept demonstrations built in-house with simulated data. They are not client projects."
+      >
+        <ul className="grid md:grid-cols-3 gap-6">
+          {featuredProjects.slice(0, 3).map((p) => (
+            <li key={p.slug}>
+              <ProjectCard project={p} location="home" className="h-full" />
+            </li>
+          ))}
+        </ul>
+        <MoreLink to="/work">See all six demos</MoreLink>
       </Section>
 
-      {/* 11. Final lead form */}
+      {/* India division: light band in the dark theme */}
+      <Section id="india" tone="light" eyebrow="Devtreez India" title="Running a business in India? We have monthly plans for that.">
+        <div className="grid lg:grid-cols-[1.4fr_1fr] gap-8 items-center">
+          <p className="text-lg text-gray-300 leading-relaxed">
+            Devtreez India offers managed business-systems subscriptions for Indian SMEs, in INR: business-setup coordination with your CA or CS,
+            managed IT and business email, CRM, digital marketing, website care and AI automation, from ₹4,999 a month.
+          </p>
+          <div className="flex flex-col sm:flex-row lg:flex-col gap-3">
+            <Link to="/india" className="min-h-12 inline-flex items-center justify-center gap-2 rounded-full bg-brand px-7 font-semibold text-on-brand hover:bg-volt">
+              Visit Devtreez India <ArrowRight size={18} aria-hidden="true" />
+            </Link>
+            <Link to="/india/plans" className="min-h-12 inline-flex items-center justify-center rounded-full border border-white/20 px-7 font-semibold hover:border-brand/60 hover:text-brand">
+              See India plans (INR)
+            </Link>
+          </div>
+        </div>
+      </Section>
+
+      {/* Trust & delivery */}
+      <Section id="trust" eyebrow="Working with us" title="A remote-first partner you can rely on.">
+        <ul className="grid sm:grid-cols-2 gap-5">
+          {deliveryPrinciples.map((p) => (
+            <li key={p.title} className="rounded-3xl border border-white/10 bg-surface p-7">
+              <h3 className="font-display text-lg font-semibold">{p.title}</h3>
+              <p className="mt-2 text-gray-300 leading-relaxed">{p.text}</p>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      {/* FAQ */}
+      <Section id="faq" eyebrow="FAQ" title="Common questions." width="max-w-4xl">
+        <Accordion items={globalFaqs.map((f) => ({ id: f.q, title: f.q, content: f.a }))} />
+      </Section>
+
+      {/* Lead form */}
       <Section
         id="get-started"
-        eyebrow="Get started"
-        title="Get a free Business Systems Review."
-        intro="Tell us a little about your business. We’ll reply within one business day to arrange a 30-minute review."
+        eyebrow="Start a project"
+        title="Tell us about your project."
+        intro="Share a few details and we’ll reply within one business day, or book a free consultation directly."
         width="max-w-5xl"
       >
         <div className="rounded-[2rem] border border-white/10 bg-surface p-5 sm:p-9">
-          <LeadForm variant="compact" formId="home" source="home" submitLabel="Request my free review" />
+          <LeadForm variant="project" formId="home" source="home" submitLabel="Send project details" />
         </div>
         <div className="mt-6">
           <p className="text-sm text-gray-400">Prefer to talk?</p>

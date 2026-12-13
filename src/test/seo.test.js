@@ -9,12 +9,27 @@ import { solutions } from "../data/solutions";
 const types = (meta) => meta.jsonLd["@graph"].flatMap((n) => [].concat(n["@type"]));
 
 describe("SEO metadata", () => {
-  it("home has the exact title and description", () => {
+  it("home has a global title and description", () => {
     const meta = getPageMeta("/");
-    expect(meta.title).toBe("Managed Business Services, IT & AI Automation for SMEs | Devtreez");
-    expect(meta.description).toBe(
-      "One partner for business setup coordination, managed IT, CRM, digital growth, software and practical AI automation for growing SMEs in India and worldwide."
-    );
+    expect(meta.title).toBe("AI Automation & Custom Software Development Company | Devtreez");
+    expect(meta.description).toMatch(/^Build smarter, automate faster and scale without limits\./);
+    expect(meta.title.length).toBeLessThanOrEqual(70);
+    expect(meta.description.length).toBeLessThanOrEqual(175);
+  });
+
+  it("has search-focused landing pages for the key services", () => {
+    for (const slug of ["ai-automation", "ai-agent-development", "custom-software-development", "saas-development", "crm-development", "website-development", "ecommerce-development", "mobile-app-development"]) {
+      const meta = getPageMeta(`/services/${slug}`);
+      expect(meta.noindex).toBeFalsy();
+      const svc = meta.jsonLd["@graph"].find((n) => n["@type"] === "Service");
+      expect(svc.offers.length).toBeGreaterThan(0);
+      svc.offers.forEach((o) => expect(o.priceCurrency).toBe("USD"));
+    }
+  });
+
+  it("keeps the admin page out of search", () => {
+    expect(routes).not.toContain("/admin");
+    expect(getPageMeta("/admin").noindex).toBe(true);
   });
 
   it("every indexable page has a unique title, description and self-referencing canonical", () => {
@@ -34,7 +49,7 @@ describe("SEO metadata", () => {
   });
 
   it("covers every new route and none of the old ones", () => {
-    for (const r of ["/", "/solutions", "/pricing", "/how-it-works", "/who-we-help", "/work", "/technology-lab", "/about", "/contact", "/book-business-systems-review", "/privacy", "/terms", "/cookies"]) {
+    for (const r of ["/", "/services", "/industries", "/pricing", "/work", "/technology-lab", "/about", "/contact", "/book-consultation", "/india", "/india/plans", "/solutions", "/how-it-works", "/who-we-help", "/book-business-systems-review", "/privacy", "/terms", "/cookies"]) {
       expect(routes).toContain(r);
     }
     solutions.forEach((s) => expect(routes).toContain(`/solutions/${s.slug}`));
@@ -56,16 +71,18 @@ describe("SEO metadata", () => {
     const json = JSON.stringify(home.jsonLd);
     expect(json).not.toMatch(/aggregateRating|"Review"|"review"|award/i);
 
-    const pricing = getPageMeta("/pricing");
-    const service = pricing.jsonLd["@graph"].find((n) => n["@type"] === "Service");
-    const byCurrency = (c) => service.offers.filter((o) => o.priceCurrency === c).map((o) => o.price).sort((a, b) => a - b);
-    expect(byCurrency("INR")).toEqual([4999, 9999, 19999, 49990, 99990, 199990]);
-    expect(byCurrency("USD")).toEqual([99, 199, 399, 990, 1990, 3990]);
-    service.offers.forEach((o) => expect(o.priceSpecification.valueAddedTaxIncluded).toBe(false));
-    expect(types(pricing)).toContain("BreadcrumbList");
+    const india = getPageMeta("/india/plans");
+    const service = india.jsonLd["@graph"].find((n) => n["@type"] === "Service");
+    expect(service.offers.map((o) => o.price).sort((a, b) => a - b)).toEqual([4999, 9999, 19999, 49990, 99990, 199990]);
+    service.offers.forEach((o) => {
+      expect(o.priceCurrency).toBe("INR");
+      expect(o.priceSpecification.valueAddedTaxIncluded).toBe(false);
+    });
+    expect(types(india)).toContain("BreadcrumbList");
+    expect(JSON.stringify(getPageMeta("/").jsonLd)).not.toMatch(/certified|certification|official partner|partner of|"award/i);
 
     // FAQPage only where FAQs are visible on the page.
-    for (const r of ["/how-it-works", "/who-we-help", "/work", "/about", "/contact", "/book-business-systems-review"]) {
+    for (const r of ["/how-it-works", "/who-we-help", "/work", "/about", "/contact", "/book-business-systems-review", "/book-consultation", "/industries"]) {
       expect(types(getPageMeta(r))).not.toContain("FAQPage");
     }
     expect(types(getPageMeta(`/solutions/${solutions[0].slug}`))).toEqual(expect.arrayContaining(["Service", "FAQPage", "BreadcrumbList"]));

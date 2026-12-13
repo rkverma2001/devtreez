@@ -17,8 +17,8 @@ const firestoreOn = env.VITE_FIRESTORE_LEADS === "true";
 const apiUrl = env.VITE_API_URL || (env.DEV && !formsubmitTo && !web3formsKey && !firestoreOn ? API_URL : "");
 const webhookUrl = env.VITE_LEAD_WEBHOOK_URL;
 
-const SOURCE_LABEL = { contact: "Contact page", home: "Home page", "review-request": "Review request", chat: "Chat" };
-const REPLY_LABEL = { email: "Email", phone: "Phone call", whatsapp: "WhatsApp" };
+const SOURCE_LABEL = { contact: "Contact page", home: "Home page", "review-request": "Review request (India)", consultation: "Consultation request", chat: "Chat" };
+const REPLY_LABEL = { email: "Email", phone: "Phone call", whatsapp: "WhatsApp", video: "Video call" };
 const NEED_LABEL = {
   "business-launch-compliance-coordination": "Launch & compliance coordination",
   "managed-it-business-email": "Managed IT & business email",
@@ -44,7 +44,7 @@ async function postJson(url, body, fetchImpl, signal) {
 /** Subject line and readable fields for an enquiry email. Keys become the labels in the email. */
 export function emailContent(lead) {
   const a = lead.attribution ?? {};
-  const kind = lead.source === "review-request" ? "Review request" : lead.source === "chat" ? "Chat message" : "New enquiry";
+  const kind = { "review-request": "India review request", consultation: "Consultation request", chat: "Chat message" }[lead.source] ?? (lead.service ? `New project enquiry (${lead.service})` : "New enquiry");
   return {
     subject: `${kind}: ${String(lead.name).trim()}${lead.company ? `, ${String(lead.company).trim()}` : ""}`,
     fields: clean({
@@ -52,13 +52,19 @@ export function emailContent(lead) {
       Email: lead.email,
       "Phone / WhatsApp": lead.phone,
       Company: lead.company,
+      Country: lead.country,
+      Website: lead.websiteUrl,
+      Service: lead.service,
+      Budget: lead.budget,
+      Timeline: lead.timeline,
+      "Time zone": lead.timezone,
       City: lead.city,
       "Business type": lead.businessType,
       "Team size": lead.teamSize,
       Needs: (lead.needs ?? []).map((n) => NEED_LABEL[n] ?? n).join(", "),
       "Current tools": lead.currentTools,
       "Plan interest": lead.planInterest,
-      "Preferred times (IST)": lead.preferredTimes,
+      [lead.source === "consultation" ? "Preferred times" : "Preferred times (IST)"]: lead.preferredTimes,
       "Reply by": REPLY_LABEL[lead.preferredReply],
       Message: lead.message,
       Form: [SOURCE_LABEL[lead.source] ?? lead.source, lead.page].filter(Boolean).join(" on "),
@@ -108,7 +114,14 @@ export function formsubmitChannel(target) {
   };
 }
 
-const LEAD_FIELDS = ["name", "email", "phone", "company", "city", "businessType", "teamSize", "needs", "currentTools", "planInterest", "preferredReply", "preferredTimes", "message", "consent", "source", "formId", "page"];
+// Stored lead fields. International fields: country, websiteUrl (named so it can't clash with the
+// "website" spam trap), service, budget + budgetCurrency, timeline, timezone. The project
+// description is stored in `message`, like every other form.
+const LEAD_FIELDS = [
+  "name", "email", "phone", "company", "city", "businessType", "teamSize", "needs", "currentTools", "planInterest",
+  "preferredReply", "preferredTimes", "message", "consent", "source", "formId", "page",
+  "country", "websiteUrl", "service", "budget", "budgetCurrency", "timeline", "timezone",
+];
 
 /** Saved in Firestore. The shape matches firestore.rules exactly. */
 export function firestoreChannel({ loadDb = getDb, loadFns = () => import("firebase/firestore/lite") } = {}) {

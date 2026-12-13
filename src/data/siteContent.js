@@ -14,23 +14,52 @@ import {
   GraduationCap,
   MessageSquareText,
   Network,
+  Target,
+  CalendarCheck,
+  LayoutDashboard,
   Server,
   Sparkles,
   Heart,
   TrendingUp,
 } from "lucide-react";
 import { solutions } from "./solutions";
+import { serviceCategories, services } from "./globalServices";
+import { industries } from "./industries";
 
-export const PRIMARY_CTA = { label: "Get a free Business Systems Review", to: "/book-business-systems-review" };
+// Devtreez Global (international) and Devtreez India experiences share one site.
+export const PRIMARY_CTA = { label: "Book a Free Consultation", to: "/book-consultation" };
+export const INDIA_CTA = { label: "Get a free Business Systems Review", to: "/book-business-systems-review" };
 
-// Primary navigation. Solutions opens a menu of the six pillars.
+// Pages that belong to the India experience (subscription plans in INR, compliance coordination).
+const INDIA_PREFIXES = ["/india", "/solutions", "/how-it-works", "/who-we-help", "/book-business-systems-review"];
+export const isIndiaPath = (pathname = "") => INDIA_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+
+// Global navigation. Services and Industries open menus.
 export const navItems = [
-  { label: "Solutions", to: "/solutions", children: solutions.map((s) => ({ label: s.name, to: `/solutions/${s.slug}`, text: s.outcome })) },
+  {
+    label: "Services",
+    to: "/services",
+    children: serviceCategories.map((c) => ({
+      label: c.name,
+      items: c.services.map((slug) => {
+        const s = services.find((x) => x.slug === slug);
+        return { label: s.name, to: `/services/${s.slug}` };
+      }),
+    })),
+  },
+  { label: "Industries", to: "/industries", children: [{ label: "Industries", items: industries.map((i) => ({ label: i.name, to: `/industries/${i.slug}` })) }] },
   { label: "Pricing", to: "/pricing" },
+  { label: "Work", to: "/work" },
+  { label: "About", to: "/about" },
+];
+
+// India navigation (shown on India pages).
+export const indiaNavItems = [
+  { label: "India home", to: "/india" },
+  { label: "Solutions", to: "/solutions", children: [{ label: "Solutions for Indian SMEs", items: solutions.map((s) => ({ label: s.name, to: `/solutions/${s.slug}` })) }] },
+  { label: "Plans", to: "/india/plans" },
   { label: "How it works", to: "/how-it-works" },
   { label: "Who we help", to: "/who-we-help" },
-  { label: "Work & demos", to: "/work" },
-  { label: "About", to: "/about" },
 ];
 
 // Short operating rhythm used on the home page.
@@ -121,12 +150,15 @@ export const homeProblem = {
   after: ["One roadmap", "One service desk", "One accountable team", "Clear scope and capacity"],
 };
 
-// Interactive concept demos built in-house with simulated data (not client work).
-// Label each item truthfully: "Client work", "Internal prototype" or "Interactive concept demo".
+// Interactive concept demonstrations built in-house with simulated data (not client work).
+// Real client projects use the case-study template (docs/CASE_STUDY_TEMPLATE.md) and the label
+// "Client project"; never present a concept as client work.
+export const CONCEPT_LABEL = "Concept Demonstration – Not a Client Project";
+
 export const projects = [
   {
     slug: "ai-support-copilot",
-    label: "Interactive concept demo",
+    label: CONCEPT_LABEL,
     image: "support",
     imageAlt: "Support headset beside a laptop on a desk",
     icon: Bot,
@@ -139,10 +171,11 @@ export const projects = [
     solution: "A copilot grounded in the help-centre and order systems that detects intent and sentiment, drafts a reply and routes each ticket automatically.",
     features: ["Intent & sentiment detection", "Grounded reply drafting", "Automatic routing & priority", "Agent-in-the-loop approval"],
     demo: "support-copilot",
+    service: "ai-agent-development",
   },
   {
     slug: "connected-fleet-dashboard",
-    label: "Interactive concept demo",
+    label: CONCEPT_LABEL,
     image: "fleet",
     imageAlt: "Truck driving along a mountain highway",
     icon: Car,
@@ -158,7 +191,7 @@ export const projects = [
   },
   {
     slug: "diagnostic-imaging-assistant",
-    label: "Interactive concept demo",
+    label: CONCEPT_LABEL,
     image: "xray",
     imageAlt: "X-ray images on a light board",
     icon: ScanLine,
@@ -174,12 +207,12 @@ export const projects = [
   },
   {
     slug: "personalised-commerce-platform",
-    label: "Interactive concept demo",
+    label: CONCEPT_LABEL,
     image: "ecommerce",
     imageAlt: "Shopper paying online with a card and laptop",
     icon: ShoppingBag,
     category: "E-commerce",
-    title: "Personalised Commerce Platform",
+    title: "E-commerce Platform",
     description: "A headless storefront with an AI recommendation engine that tailors every shopper's experience.",
     tags: ["Next.js", "Recommendations", "Stripe"],
     gradient: "from-emerald-400/40 via-lime-400/20 to-yellow-400/30",
@@ -187,10 +220,11 @@ export const projects = [
     solution: "A recommendation engine learns from each session in real time and re-ranks products on a fast headless storefront.",
     features: ["Real-time behaviour tracking", "Personalised ranking", "Explainable recommendations", "Headless checkout"],
     demo: "commerce",
+    service: "ecommerce-development",
   },
   {
     slug: "invoice-automation-suite",
-    label: "Interactive concept demo",
+    label: CONCEPT_LABEL,
     image: "finance-docs",
     imageAlt: "Invoices and tax forms with a calculator",
     icon: Receipt,
@@ -206,12 +240,12 @@ export const projects = [
   },
   {
     slug: "adaptive-learning-app",
-    label: "Interactive concept demo",
+    label: CONCEPT_LABEL,
     image: "elearning",
     imageAlt: "Student taking notes while studying",
     icon: GraduationCap,
     category: "EdTech",
-    title: "Adaptive Learning App",
+    title: "AI-Powered Learning Management System",
     description: "Web and mobile learning platform with an AI tutor that adapts lessons to each student's pace.",
     tags: ["Flutter", "AI Tutor", "Firebase"],
     gradient: "from-green-400/40 via-emerald-500/20 to-cyan-400/40",
@@ -219,8 +253,71 @@ export const projects = [
     solution: "An adaptive engine adjusts difficulty after every answer while an AI tutor gives hints instead of answers.",
     features: ["Difficulty that adapts per answer", "AI tutor hints", "Mastery tracking", "Web & mobile"],
     demo: "learning",
+    service: "custom-software-development",
+  },
+
+  {
+    slug: "ai-lead-management-system",
+    label: CONCEPT_LABEL,
+    image: "meeting",
+    imageAlt: "Sales team reviewing a pipeline in a meeting",
+    icon: Target,
+    category: "AI Automation",
+    title: "AI Lead Management System",
+    description: "An inbox that scores every enquiry, explains why, and suggests the next step for the sales team.",
+    tags: ["AI scoring", "React", "Node.js", "CRM API"],
+    challenge: "Enquiries arrive by web form, email and WhatsApp, and the best ones wait in the same queue as the rest.",
+    solution: "Each new lead is scored on buying signals such as budget, urgency and fit, with the reasons shown, then routed with a suggested reply.",
+    features: ["Multi-channel lead inbox", "Explainable lead scores", "Suggested next actions", "Hand-off to the right salesperson"],
+    demo: "lead-management",
+    service: "ai-automation",
+  },
+  {
+    slug: "ai-appointment-booking-system",
+    label: CONCEPT_LABEL,
+    image: "office",
+    imageAlt: "Bright office with a reception area",
+    icon: CalendarCheck,
+    category: "AI Automation",
+    title: "AI Appointment Booking System",
+    description: "Time-zone-aware booking with automatic confirmations, reminders and an AI summary for the host.",
+    tags: ["Scheduling", "Time zones", "WhatsApp", "Email"],
+    challenge: "Appointments booked by phone and email cause back-and-forth, time-zone mistakes and no-shows.",
+    solution: "Customers pick a slot shown in their own time zone; confirmations, reminders and a short AI summary of their answers are sent automatically.",
+    features: ["Slots in the visitor’s time zone", "Service-based durations", "Automatic confirmations and reminders", "Host briefing summary"],
+    demo: "appointment",
+    service: "ai-agent-development",
+  },
+  {
+    slug: "custom-crm-dashboard",
+    label: CONCEPT_LABEL,
+    image: "data",
+    imageAlt: "Dashboard charts on a screen",
+    icon: LayoutDashboard,
+    category: "Custom Software",
+    title: "Custom CRM Dashboard",
+    description: "A pipeline board with live KPIs: pipeline value, win rate and deals by owner, designed around one team’s process.",
+    tags: ["React", "PostgreSQL", "Dashboards", "REST API"],
+    challenge: "Managers can’t see the pipeline without asking each salesperson or rebuilding a spreadsheet.",
+    solution: "A custom CRM with the team’s own stages and owners, where every stage change updates the KPIs instantly.",
+    features: ["Custom pipeline stages", "Live KPIs", "Filter by owner", "Keyboard-friendly stage moves"],
+    demo: "crm-dashboard",
+    service: "crm-development",
   },
 ];
+
+// The six featured concept demonstrations, in display order.
+export const FEATURED_PROJECT_SLUGS = [
+  "ai-support-copilot",
+  "ai-lead-management-system",
+  "ai-appointment-booking-system",
+  "custom-crm-dashboard",
+  "adaptive-learning-app",
+  "personalised-commerce-platform",
+];
+export const featuredProjects = FEATURED_PROJECT_SLUGS.map((slug) => projects.find((p) => p.slug === slug));
+export const otherProjects = projects.filter((p) => !FEATURED_PROJECT_SLUGS.includes(p.slug));
+
 
 export const techDemos = [
   {

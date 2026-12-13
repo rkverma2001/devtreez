@@ -52,7 +52,7 @@ export default function SolutionsPage() {
         </ul>
       </Section>
 
-      <ReviewCta />
+      <ReviewCta market="india" location="india_solutions_cta" />
     </>
   );
 }

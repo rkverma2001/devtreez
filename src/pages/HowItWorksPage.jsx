@@ -73,7 +73,7 @@ export default function HowItWorksPage() {
         </ul>
       </Section>
 
-      <ReviewCta location="how_it_works_cta" />
+      <ReviewCta market="india" location="how_it_works_cta" />
     </>
   );
 }

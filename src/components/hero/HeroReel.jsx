@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
 
-// Three-chapter background reel for the home hero: Set up -> Run -> Grow.
+// Three-chapter background reel for the home hero: Build -> Automate -> Scale.
 // Clips are Mixkit free-license stock (see MEDIA_CREDITS.md). Phones and reduced-motion
 // users get the poster image only, so the video never competes for mobile LCP.
 const scenes = [
-  { video: "table", label: "Set up", text: "Systems, accounts and checklists in order" },
-  { video: "programmer", label: "Run", text: "One service desk, every task tracked" },
-  { video: "city", label: "Grow", text: "Leads, automation and reporting that compound" },
+  { video: "programmer", label: "Build", text: "Websites, apps and custom software" },
+  { video: "vision", label: "Automate", text: "AI agents and workflow automation" },
+  { video: "city", label: "Scale", text: "Systems that grow with your business" },
 ];
 const SCENE_MS = 6500;
 

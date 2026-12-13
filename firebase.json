@@ -34,11 +34,6 @@
     ],
     "redirects": [
       {
-        "source": "/services",
-        "destination": "/solutions",
-        "type": 301
-      },
-      {
         "source": "/projects",
         "destination": "/work",
         "type": 301
@@ -49,13 +44,8 @@
         "type": 301
       },
       {
-        "source": "/industries",
-        "destination": "/who-we-help",
-        "type": 301
-      },
-      {
         "source": "/book-meeting",
-        "destination": "/book-business-systems-review",
+        "destination": "/book-consultation",
         "type": 301
       }
     ]

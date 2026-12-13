@@ -1,16 +1,11 @@
 // Commercial source of truth for plans, scope boundaries and AI allowances.
 // Prices are exact as approved by the business; do not derive or round them in components.
 
-// Clients in India are billed in INR; international clients in US dollars.
-export const CURRENCIES = {
-  INR: { code: "INR", symbol: "₹", label: "₹ INR", taxNote: "excl. GST" },
-  USD: { code: "USD", symbol: "$", label: "$ USD", taxNote: "excl. taxes" },
-};
-
-export const PRICING_BASIS = {
-  INR: "Prices are in INR, per business entity, excluding GST and third-party charges unless stated otherwise. Annual price is 12 months for the price of 10 for equivalent fixed scope.",
-  USD: "International prices are in US dollars, per business entity, excluding applicable taxes and third-party charges unless stated otherwise. Annual price is 12 months for the price of 10 for equivalent fixed scope.",
-};
+// Devtreez India subscription plans. INR only: these are never converted (international clients
+// use the USD-based services in globalServices.js). An admin can override the price strings via
+// Firestore `config/site.india`.
+export const PRICING_BASIS =
+  "Prices are in INR, per business entity, excluding GST and third-party charges unless stated otherwise. Annual price is 12 months for the price of 10 for equivalent fixed scope.";
 
 export const SHARED_SCOPE_STATEMENT =
   "All plans can request support across business setup coordination, IT, CRM/operations, marketing, software and AI. Your plan’s shared allowance is used across the work you choose each month. New builds, statutory filings, licences and specialist professional services are quoted separately.";
@@ -43,7 +38,6 @@ export const plans = [
     monthlyValue: 4999,
     annualPrice: "₹49,990",
     annualValue: 49990,
-    usd: { monthlyPrice: "$99", monthlyValue: 99, annualPrice: "$990", annualValue: 990 },
     summary: "Essential systems, set up properly and kept in order.",
     rows: {
       bestFor: "Founders and small businesses establishing essential systems",
@@ -67,7 +61,6 @@ export const plans = [
     monthlyValue: 9999,
     annualPrice: "₹99,990",
     annualValue: 99990,
-    usd: { monthlyPrice: "$199", monthlyValue: 199, annualPrice: "$1,990", annualValue: 1990 },
     featured: true,
     summary: "Connected sales, operations and digital-growth support for a growing team.",
     rows: {
@@ -92,7 +85,6 @@ export const plans = [
     monthlyValue: 19999,
     annualPrice: "₹1,99,990",
     annualValue: 199990,
-    usd: { monthlyPrice: "$399", monthlyValue: 399, annualPrice: "$3,990", annualValue: 3990 },
     summary: "A more active outsourced business-systems partner across several workstreams.",
     rows: {
       bestFor: "Established SMEs needing a more active outsourced business-systems partner",
@@ -120,7 +112,6 @@ export const plans = [
     monthlyValue: 30000,
     annualPrice: null,
     annualValue: null,
-    usd: { monthlyPrice: "from $599", monthlyValue: 599, annualPrice: null, annualValue: null },
     annualText: "Annual scope and price quoted after discovery",
     summary: "Multi-site, multi-entity, complex, regulated, high-volume or custom-integrated operations.",
     rows: {
@@ -150,20 +141,16 @@ export const plans = [
 
 export const getPlan = (id) => plans.find((p) => p.id === id);
 
-/**
- * Displayed price for a plan in the chosen billing period and currency ("INR" or "USD").
- * Never computed: strings come from `plans`.
- */
-export function planPrice(plan, billing, currency = "INR") {
-  const p = currency === "USD" ? plan.usd : plan;
+/** Displayed price for a plan in the chosen billing period (INR). Never computed: strings come from `plans`. */
+export function planPrice(plan, billing) {
   if (billing === "annual") {
-    return p.annualPrice
-      ? { amount: p.annualPrice, unit: "/year, paid upfront", note: ANNUAL_NOTE }
+    return plan.annualPrice
+      ? { amount: plan.annualPrice, unit: "/year, paid upfront", note: ANNUAL_NOTE }
       : { amount: null, unit: "", note: plan.annualText };
   }
   return plan.id === "custom"
-    ? { amount: currency === "USD" ? "From $599" : "From ₹30,000", unit: "/month", note: "Scope and price confirmed after discovery" }
-    : { amount: p.monthlyPrice, unit: "/month", note: "Billed monthly" };
+    ? { amount: "From ₹30,000", unit: "/month", note: "Scope and price confirmed after discovery" }
+    : { amount: plan.monthlyPrice, unit: "/month", note: "Billed monthly" };
 }
 
 export const includedInSubscription = [
@@ -241,8 +228,8 @@ export const sharedHoursExplained = [
 
 export const planFaqs = [
   {
-    q: "Do you work with businesses outside India?",
-    a: "Yes. We work with growing businesses in India and worldwide, remotely and across time zones. International plans are priced in US dollars: Essential $99, Growth $199 and Business Pro $399 a month, or Custom from $599. Business launch and compliance coordination with CAs, CSs and government portals is an India service; for other countries we coordinate with your local advisers.",
+    q: "Are these plans available outside India?",
+    a: "These monthly plans are for businesses in India and are billed in INR. International clients work with Devtreez Global on project and monthly service pricing in US dollars; see the global services on the pricing page or book a free consultation.",
   },
   {
     q: "What does every plan include?",
@@ -254,7 +241,7 @@ export const planFaqs = [
   },
   {
     q: "How does annual payment work?",
-    a: "Annual plans are paid upfront and cost 12 months for the price of 10 for the same fixed scope: ₹49,990 / $990 for Essential, ₹99,990 / $1,990 for Growth and ₹1,99,990 / $3,990 for Business Pro. Custom annual scope and price are quoted after discovery. Prices are per business entity and exclude GST (India) or applicable taxes (international) and third-party charges.",
+    a: "Annual plans are paid upfront and cost 12 months for the price of 10 for the same fixed scope: ₹49,990 for Essential, ₹99,990 for Growth and ₹1,99,990 for Business Pro. Custom annual scope and price are quoted after discovery. Prices are per business entity and exclude GST and third-party charges.",
   },
   {
     q: "Is setup included?",

@@ -163,7 +163,7 @@ export default function SolutionDetailPage() {
         </ul>
       </Section>
 
-      <ReviewCta location={`solution_${solution.slug}`} />
+      <ReviewCta market="india" location={`solution_${solution.slug}`} />
     </>
   );
 }

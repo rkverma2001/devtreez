@@ -7,38 +7,53 @@ import { answerLocally } from "../lib/chatAnswers";
 import { REGULATED_SERVICES_NOTICE } from "../data/plans";
 
 describe("instant answers", () => {
-  it("quotes the exact plan prices", () => {
-    const { id, text } = answerLocally("How much do your plans cost?");
+  it("quotes the global USD starting prices", () => {
+    const { id, text } = answerLocally("How much does it cost?");
     expect(id).toBe("pricing");
-    for (const p of ["₹4,999/month", "₹49,990/year", "₹9,999/month", "₹99,990/year", "₹19,999/month", "₹1,99,990/year", "from ₹30,000 or $599/month",
-                     "$99/month", "$990/year", "$199/month", "$1,990/year", "$399/month", "$3,990/year"]) {
+    for (const p of ["Website & E-commerce Development: from $499", "AI Automation & AI Agents: from $499", "Custom CRM & Business Software: from $999",
+                     "Mobile App Development: from $2,000+", "Digital Marketing & SEO: from $300+/month", "Managed IT & Business Systems: from $199+/month"]) {
       expect(text).toContain(p);
     }
-    expect(text).toMatch(/excluding GST/);
-    expect(text).toMatch(/excluding applicable taxes/);
+    expect(text).toMatch(/confirmed in a written quotation/);
   });
 
-  it("answers international clients", () => {
+  it("quotes the exact India plan prices in INR", () => {
+    const { id, text } = answerLocally("What are your India plans in rupees?");
+    expect(id).toBe("india");
+    for (const p of ["₹4,999/month", "₹49,990/year", "₹9,999/month", "₹99,990/year", "₹19,999/month", "₹1,99,990/year", "from ₹30,000/month"]) expect(text).toContain(p);
+    expect(text).toMatch(/excluding GST/);
+  });
+
+  it("answers international clients honestly about location", () => {
     const { id, text } = answerLocally("Do you work with clients in the UK?");
     expect(id).toBe("international");
-    expect(text).toContain("$99");
+    expect(text).toMatch(/don’t have offices outside India/);
+  });
+
+  it("explains display-only currency conversion", () => {
+    const { id, text } = answerLocally("Can I see prices in GBP?");
+    expect(id).toBe("currency");
+    expect(text).toMatch(/approximate/);
+    expect(text).toMatch(/billing currency/);
   });
 
   it("never claims to file returns, and includes the regulated-services wording", () => {
     const { id, text } = answerLocally("Can you file my GST returns?");
     expect(id).toBe("regulated");
-    expect(text).toContain("We don't file returns");
+    expect(text).toContain("We don't file returns or registrations ourselves");
     expect(text).toContain(REGULATED_SERVICES_NOTICE);
   });
 
   it.each([
-    ["I need a CRM for follow-ups", "crm"],
-    ["Can you set up Google Workspace email?", "it"],
-    ["Do you build mobile apps?", "software"],
-    ["Can AI automate our lead routing?", "ai"],
-    ["How do I book a free review?", "book"],
+    ["I need a CRM for our sales pipeline", "crm"],
+    ["Can you manage our Google Workspace email?", "managed"],
+    ["Do you build mobile apps?", "mobile"],
+    ["Can you automate our workflows with AI?", "ai"],
+    ["We want a voice agent for support", "ai-agent"],
+    ["Need a Shopify online store", "ecommerce"],
+    ["How do I book a consultation?", "book"],
     ["What's your phone number?", "contact"],
-    ["Can we cancel the plan later?", "cancel"],
+    ["Do you work with real estate companies?", "industries"],
   ])("%s -> %s", (q, id) => {
     expect(answerLocally(q).id).toBe(id);
   });
@@ -47,7 +62,7 @@ describe("instant answers", () => {
     const { id, text } = answerLocally("What's the weather like on Mars?");
     expect(id).toBe("fallback");
     expect(text).toContain("/contact");
-    expect(text).toContain("/book-business-systems-review");
+    expect(text).toContain("/book-consultation");
   });
 });
 
@@ -70,8 +85,8 @@ describe("chat widget", () => {
     expect(screen.getByRole("dialog", { name: "Chat with Devtreez" })).toBeTruthy();
     expect(screen.getByText(/Instant answers/)).toBeTruthy();
 
-    await user.click(screen.getByRole("button", { name: "What do your plans cost?" }));
-    expect(await screen.findByText(/Essential: ₹4,999\/month/)).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "What are your starting prices?" }));
+    expect(await screen.findByText(/Website & E-commerce Development: from \$499/)).toBeTruthy();
     expect(screen.getAllByRole("link", { name: "pricing" })[0].getAttribute("href")).toBe("/pricing");
     expect(fetchMock).not.toHaveBeenCalled();
   });

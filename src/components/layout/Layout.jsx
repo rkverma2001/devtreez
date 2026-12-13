@@ -6,6 +6,7 @@ import Footer from "../footer/Footer";
 import Seo from "../../seo/Seo";
 import ChatWidget from "../chat/ChatWidget";
 import ConsentBanner from "../consent/ConsentBanner";
+import ErrorBoundary from "../ui/ErrorBoundary";
 import { useSiteConfig } from "../../lib/siteConfig";
 
 // Links pass the section to scroll to in navigation state (<Link state={{ scrollTo: "id" }}>),
@@ -39,6 +40,7 @@ function ScrollManager() {
 }
 
 export default function Layout() {
+  const location = useLocation();
   // The chat widget is always shown; it uses the AI assistant when the API has it configured.
   const siteConfig = useSiteConfig();
 
@@ -57,9 +59,11 @@ export default function Layout() {
 
       {/* overflow-x-clip (not hidden) keeps sticky sections working */}
       <main id="main" tabIndex={-1} className="overflow-x-clip focus:outline-none">
-        <Suspense fallback={<div className="min-h-screen" />}>
-          <Outlet />
-        </Suspense>
+        <ErrorBoundary resetKey={location.pathname}>
+          <Suspense fallback={<div className="min-h-screen" aria-busy="true" />}>
+            <Outlet />
+          </Suspense>
+        </ErrorBoundary>
       </main>
 
       <Footer />

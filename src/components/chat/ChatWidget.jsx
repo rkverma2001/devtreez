@@ -10,9 +10,9 @@ import ChatHandoff from "./ChatHandoff";
 const STORAGE_KEY = "devtreez-chat";
 const GREETING = {
   role: "assistant",
-  text: "Hi! I can answer questions about Devtreez plans and prices, what's included, compliance coordination, AI automation, or how to book a free Business Systems Review.",
+  text: "Hi! Ask me about our services and starting prices, AI automation, custom software and apps, working with international clients, or our India plans.",
 };
-const SUGGESTIONS = ["What do your plans cost?", "What's included in every plan?", "Do you file GST returns?", "How do I book a free review?"];
+const SUGGESTIONS = ["What are your starting prices?", "Can you build an AI agent?", "Do you work with clients outside India?", "How do I book a consultation?"];
 
 const load = () => {
   try {
@@ -31,11 +31,12 @@ const save = (value) => {
 };
 
 // Turn site paths in answers (e.g. /pricing, /solutions/crm-operations) into links.
-const PAGES = "book-business-systems-review|pricing|solutions(?:\\/[a-z-]+)?|how-it-works|who-we-help|work|contact|about|privacy";
+const PAGES = "book-business-systems-review|book-consultation|pricing|services(?:\\/[a-z-]+)?|industries(?:\\/[a-z-]+)?|india(?:\\/plans)?|solutions(?:\\/[a-z-]+)?|how-it-works|who-we-help|work|contact|about|privacy";
 const PATH = new RegExp(`(\\/(?:${PAGES}))(?![\\w-])`);
 const IS_PATH = new RegExp(`^\\/(?:${PAGES})$`);
 const label = (path) =>
-  path === "/book-business-systems-review" ? "book a free review" : path.split("/").pop().replace(/-/g, " ");
+  ({ "/book-business-systems-review": "book a free review", "/book-consultation": "book a free consultation", "/india/plans": "India plans" })[path] ??
+  path.split("/").pop().replace(/-/g, " ");
 
 function RichText({ text, onNavigate }) {
   return text.split(PATH).map((part, i) =>

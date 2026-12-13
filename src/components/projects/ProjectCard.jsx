@@ -28,8 +28,8 @@ export default function ProjectCard({ project, className = "", location = "work"
         <span className="absolute top-6 right-6 px-3 py-1 rounded-full bg-ink/60 backdrop-blur-md border border-white/15 text-xs font-semibold uppercase tracking-wider">
           {project.category}
         </span>
-        <span className="absolute bottom-4 left-6 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-ink/70 backdrop-blur-md border border-brand/30 text-brand text-xs font-semibold">
-          <PlayCircle size={14} aria-hidden="true" /> {project.label}
+        <span className="absolute bottom-4 left-5 right-20 inline-flex w-fit items-start gap-1.5 px-3 py-1 rounded-2xl bg-ink/80 backdrop-blur-md border border-brand/30 text-brand text-[11px] font-semibold leading-snug">
+          <PlayCircle size={14} className="mt-px shrink-0" aria-hidden="true" /> {project.label}
         </span>
       </div>
 

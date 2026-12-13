@@ -1,92 +1,151 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Clock, ListChecks, ShieldCheck } from "lucide-react";
+import { ArrowRight, Building2 } from "lucide-react";
 import PageHero from "../components/ui/PageHero";
 import Section from "../components/ui/Section";
-import Reveal from "../components/ui/Reveal";
 import Accordion from "../components/ui/Accordion";
-import BillingToggle from "../components/pricing/BillingToggle";
-import PlanCards from "../components/pricing/PlanCards";
-import PlanComparison from "../components/pricing/PlanComparison";
-import { AiAllowance, RegulatedNotice, StartsSeparately } from "../components/pricing/ScopeSections";
 import ReviewCta from "../components/cta/ReviewCta";
-import { planFaqs, sharedHoursExplained } from "../data/plans";
-import { PRIMARY_CTA } from "../data/siteContent";
+import TierCard from "../components/pricing/TierCard";
+import CurrencySelector from "../components/currency/CurrencySelector";
+import { PriceDisclosure } from "../components/currency/Price";
+import { serviceCategories, tierList } from "../data/globalServices";
+import { pricingFaqs } from "../data/globalContent";
+import { plans as defaultIndiaPlans, planPrice } from "../data/plans";
+import { useIndiaPlans, useTierOverrides } from "../lib/siteConfig";
 import { track } from "../lib/analytics";
 
-const hourIcons = [Clock, ListChecks, ShieldCheck];
+const PROJECT_CATEGORIES = ["web", "ai", "software", "mobile"];
+const MONTHLY_TIERS = ["managed-it", "digital-marketing"];
+const ENTERPRISE_TIERS = ["enterprise-ai", "custom-business-software"];
 
 export default function PricingPage() {
-  const [billing, setBilling] = useState("monthly");
+  const overrides = useTierOverrides();
+  const indiaPlans = useIndiaPlans(defaultIndiaPlans);
+  const serviceFor = (tierId) => serviceCategories.find((c) => c.tiers.includes(tierId))?.services[0];
 
   useEffect(() => {
-    track("view_pricing", { location: "pricing" });
+    track("view_pricing", { location: "pricing", market: "global" });
   }, []);
 
   return (
     <>
       <PageHero
-        eyebrow="Plans & pricing"
-        title="One monthly plan for the systems"
-        highlight="your business runs on."
-        description="Every plan covers all six areas. Plans differ by capacity: shared hours, covered users, response target, recurring outputs and AI allowance. Choose a plan after a free review."
+        eyebrow="Pricing"
+        title="Transparent starting prices for"
+        highlight="every kind of project."
+        description="Indicative starting prices in US dollars for international projects, monthly services and enterprise work, plus Devtreez India subscription plans in INR. Final pricing is confirmed in a written quotation."
       >
-        <div className="flex flex-col sm:flex-row justify-center gap-3">
-          <Link
-            to={PRIMARY_CTA.to}
-            onClick={() => track("book_review_click", { location: "pricing_hero" })}
-            className="min-h-12 inline-flex items-center justify-center gap-2 rounded-full bg-brand px-7 py-3.5 font-semibold text-on-brand hover:bg-volt transition-colors"
-          >
-            {PRIMARY_CTA.label} <ArrowRight size={18} aria-hidden="true" />
-          </Link>
+        <div className="flex flex-col items-center gap-3">
+          <CurrencySelector location="pricing_hero" showLabel />
+          <p className="text-xs text-gray-400">Converted amounts are approximate and for display only.</p>
         </div>
       </PageHero>
 
-      <section id="plans" aria-labelledby="plans-heading" className="scroll-mt-28 pb-16 lg:pb-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 id="plans-heading" className="sr-only">Plans</h2>
-          <div className="mb-10">
-            <BillingToggle billing={billing} onChange={setBilling} location="pricing" />
+      {/* 1. Global project services */}
+      <Section id="global" className="!pt-0" eyebrow="Devtreez Global" title="Project services">
+        <div className="space-y-12">
+          {serviceCategories
+            .filter((c) => PROJECT_CATEGORIES.includes(c.id))
+            .map((c) => (
+              <div key={c.id}>
+                <h3 className="font-display text-2xl font-semibold">{c.name}</h3>
+                <ul className={`mt-5 grid gap-5 ${c.tiers.length >= 4 ? "sm:grid-cols-2 xl:grid-cols-4" : c.tiers.length === 3 ? "sm:grid-cols-2 lg:grid-cols-3" : "max-w-md"}`}>
+                  {tierList(c.tiers, overrides).map((t) => (
+                    <li key={t.id}>
+                      <TierCard tier={t} serviceSlug={c.services[0]} headingLevel={4} />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+        </div>
+        <PriceDisclosure className="mt-8" />
+      </Section>
+
+      {/* 2. Monthly managed services */}
+      <Section id="monthly" eyebrow="Ongoing" title="Monthly managed services">
+        <ul className="grid gap-5 sm:grid-cols-2 max-w-4xl">
+          {tierList(MONTHLY_TIERS, overrides).map((t) => (
+            <li key={t.id}>
+              <TierCard tier={t} serviceSlug={serviceFor(t.id)} cta="Get Started" />
+            </li>
+          ))}
+        </ul>
+        <p className="mt-5 max-w-3xl text-sm text-gray-400">
+          Monthly services cover defined hours and systems, listed in your proposal. Work beyond them is quoted and approved before it starts.
+          Advertising spend is always paid directly to the ad platforms.
+        </p>
+      </Section>
+
+      {/* 3. Enterprise */}
+      <Section id="enterprise" eyebrow="Enterprise" title="Custom enterprise solutions">
+        <div className="grid gap-6 lg:grid-cols-[1fr_1.4fr] items-start">
+          <div className="rounded-3xl border border-white/10 bg-surface p-7">
+            <Building2 className="text-brand" aria-hidden="true" />
+            <p className="mt-4 text-gray-300 leading-relaxed">
+              Multi-agent AI, custom ERP modules and larger platforms are scoped in a discovery phase and priced in milestones. Starting prices
+              give a guide; your quotation sets the final scope, team and timeline.
+            </p>
+            <Link
+              to="/contact"
+              state={{ service: "custom-software-development" }}
+              onClick={() => track("quote_request_click", { location: "pricing_enterprise" })}
+              className="mt-6 min-h-11 inline-flex items-center gap-2 rounded-full bg-brand px-6 font-semibold text-on-brand hover:bg-volt"
+            >
+              Request a Custom Quote <ArrowRight size={16} aria-hidden="true" />
+            </Link>
           </div>
-          <PlanCards billing={billing} location="pricing" />
-        </div>
-      </section>
-
-      <Section id="compare" eyebrow="Compare plans" title="What changes between plans is capacity, not scope.">
-        <PlanComparison billing={billing} />
-      </Section>
-
-      <Section id="shared-hours" eyebrow="Shared hours" title="How your plan’s shared hours work.">
-        <div className="grid md:grid-cols-3 gap-5">
-          {sharedHoursExplained.map((item, i) => {
-            const Icon = hourIcons[i % hourIcons.length];
-            return (
-              <Reveal key={item.title} delay={i * 0.08}>
-                <div className="h-full rounded-3xl border border-white/10 bg-surface p-7">
-                  <Icon className="text-brand" aria-hidden="true" />
-                  <h3 className="mt-4 font-display text-xl font-semibold">{item.title}</h3>
-                  <p className="mt-3 text-gray-300 leading-relaxed">{item.text}</p>
-                </div>
-              </Reveal>
-            );
-          })}
+          <ul className="grid gap-5 sm:grid-cols-2">
+            {tierList(ENTERPRISE_TIERS, overrides).map((t) => (
+              <li key={t.id}>
+                <TierCard tier={t} serviceSlug={serviceFor(t.id)} />
+              </li>
+            ))}
+          </ul>
         </div>
       </Section>
 
-      <Section id="ai" eyebrow="AI in every plan" title="Practical AI automation, with a person in control.">
-        <AiAllowance />
+      {/* 4. India subscriptions (INR, never converted) */}
+      <Section id="india" tone="light" eyebrow="Devtreez India" title="Subscription plans for Indian businesses">
+        <p className="max-w-3xl text-gray-300">
+          Monthly business-systems plans for SMEs in India, billed in INR (excluding GST). These plans are not converted to other currencies.
+        </p>
+        <div className="mt-6 overflow-x-auto rounded-3xl border border-white/10">
+          <table className="w-full min-w-[520px] text-left text-sm sm:text-base" data-testid="india-plans-table">
+            <caption className="sr-only">Devtreez India plans in INR</caption>
+            <thead className="bg-white/[0.04] text-gray-400">
+              <tr>
+                <th scope="col" className="px-5 py-3 font-semibold">Plan</th>
+                <th scope="col" className="px-5 py-3 font-semibold">Monthly</th>
+                <th scope="col" className="px-5 py-3 font-semibold">Annual (12 for 10)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {indiaPlans.map((p) => (
+                <tr key={p.id} className="border-t border-white/5">
+                  <th scope="row" className="px-5 py-4 font-semibold">{p.name}</th>
+                  <td className="px-5 py-4 tabular-nums" data-testid={`india-monthly-${p.id}`}>{planPrice(p, "monthly").amount}</td>
+                  <td className="px-5 py-4 tabular-nums">{planPrice(p, "annual").amount ?? planPrice(p, "annual").note}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <Link to="/india/plans" className="mt-6 inline-flex min-h-11 items-center gap-2 font-semibold text-brand">
+          Compare India plans in detail <ArrowRight size={16} aria-hidden="true" />
+        </Link>
       </Section>
 
-      <Section id="separately" eyebrow="What starts separately" title="Clear about what’s included, and what isn’t.">
-        <StartsSeparately />
-        <RegulatedNotice className="mt-6" />
+      {/* 5. FAQ */}
+      <Section id="faq" eyebrow="FAQ" title="Pricing questions." width="max-w-4xl">
+        <Accordion items={pricingFaqs.map((f) => ({ id: f.q, title: f.q, content: f.a }))} />
       </Section>
 
-      <Section id="faq" eyebrow="FAQ" title="Questions about plans and billing." width="max-w-4xl">
-        <Accordion items={planFaqs.map((f) => ({ id: f.q, title: f.q, content: f.a }))} />
-      </Section>
-
-      <ReviewCta title="Choose a plan after a free review." location="pricing_cta" />
+      <ReviewCta
+        title="Need a price for your exact project?"
+        text="Send your requirements and we’ll reply within one business day to arrange a call, then follow up with a written quotation."
+        location="pricing_cta"
+      />
     </>
   );
 }

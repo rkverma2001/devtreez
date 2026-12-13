@@ -4,7 +4,7 @@ import { contactInfo } from "../data/siteContent";
 import { openConsentSettings } from "../lib/analytics";
 
 // Plain-language starting drafts. They need review by a qualified lawyer before being relied on.
-const LEGAL_UPDATED = "24 November 2026";
+const LEGAL_UPDATED = "13 December 2026";
 
 const content = {
   privacy: {
@@ -12,7 +12,7 @@ const content = {
     sections: [
       [
         "What we collect",
-        "When you send an enquiry, request a Business Systems Review or send a question from the chat, we collect the details you enter: your name, work email, optional phone number, company, city, business type, team size, the help you need, current tools, your message, preferred reply method and preferred times. We also record which page you sent it from and, if you arrived from a campaign, the campaign source (UTM tags), landing page and referring website. These travel in the body of the request, never in a web address.",
+        "When you send a project enquiry, request a consultation or Business Systems Review, or send a question from the chat, we collect the details you enter: your name, email, optional phone number, company, country, website, the service you’re interested in, budget range, timeline, time zone, city, business type, team size, the help you need, current tools, your message, preferred contact method and preferred times. We also record which page you sent it from and, if you arrived from a campaign, the campaign source (UTM tags), landing page and referring website. These travel in the body of the request, never in a web address.",
       ],
       [
         "How we use it",
@@ -23,8 +23,16 @@ const content = {
         "If you accept analytics cookies, we use Google Analytics to understand which pages are useful. We never send your name, email, phone number or the contents of any form to analytics. If you decline, analytics is not loaded.",
       ],
       [
+        "Currency conversion",
+        "If you choose a display currency other than US dollars, your browser fetches daily exchange rates from ExchangeRate-API (open.er-api.com) or, as a fallback, Frankfurter (frankfurter.dev). These requests contain no personal data; like any web request they reveal your IP address to that provider.",
+      ],
+      [
         "Sharing",
         "We share data only with providers that help us run the business, or where the law requires it. Enquiries are stored in Google Firebase (Cloud Firestore, United States region) and delivered to our inbox by the email service Web3Forms, which keeps a copy for up to 3 years under its own privacy policy. If you ask us to involve an independent professional, we share only what that work needs and only with your agreement.",
+      ],
+      [
+        "International transfers",
+        "Devtreez is based in India and our providers may process data in other countries, including the United States. We use reputable providers and share only what is needed.",
       ],
       [
         "Retention and your rights",
@@ -37,9 +45,13 @@ const content = {
     sections: [
       [
         "About these terms",
-        "These terms cover use of this website. Managed-service plans are governed by a separate written service agreement, which sets out scope, response targets, notice periods and data handling before you sign.",
+        "These terms cover use of this website. Projects and services are governed by a separate written proposal or service agreement, which sets out scope, price, billing currency, timelines, notice periods and data handling before you sign.",
       ],
-      ["Plan scope", `${SHARED_SCOPE_STATEMENT} Prices are per business entity: in INR for clients in India (excluding GST) and in US dollars for international clients (excluding applicable taxes), and exclude third-party charges.`],
+      [
+        "Prices and currencies",
+        "Prices shown for international services are indicative starting prices in US dollars, not quotations; the final price depends on scope and is confirmed in writing. Amounts shown in other currencies are approximate conversions for display only and don’t change the contract, invoice or payment currency, or tax treatment. Taxes and third-party costs (such as hosting, licences, AI usage, payment fees and advertising spend) are extra.",
+      ],
+      ["Devtreez India plans", `${SHARED_SCOPE_STATEMENT} India plans are priced per business entity in INR, excluding GST and third-party charges.`],
       ["Regulated services", REGULATED_SERVICES_NOTICE],
       ["AI features", `${aiDefinitions.action} ${aiDefinitions.workflow} ${aiDefinitions.exclusions} ${aiDefinitions.limits}`],
       [
@@ -48,7 +60,7 @@ const content = {
       ],
       [
         "Website content and demos",
-        "Website content is general information and may change. Demos are labelled; interactive concept demos are built in-house with simulated data and are not client projects.",
+        "Website content is general information and may change. Concept demonstrations are labelled “Concept Demonstration – Not a Client Project”: they are built in-house with simulated data and show no client results.",
       ],
       [
         "Intellectual property",
@@ -62,7 +74,7 @@ const content = {
       ["What cookies are", "Cookies are small files stored by your browser that help websites work or understand how they are used."],
       [
         "Cookies we use",
-        "Essential storage remembers your cookie choice and the campaign source of your visit for the current session. Google Analytics cookies (named _ga and _ga_*) are set only if you choose “Accept analytics”.",
+        "Essential storage in your browser remembers your cookie choice, theme (light or dark), display currency, cached exchange rates, chat conversation and the campaign source of your visit. Google Analytics cookies (named _ga and _ga_*) are set only if you choose “Accept analytics”. The booking calendar (Calendly), when offered, loads only after you click to show it and then uses its own cookies.",
       ],
       [
         "Changing your choice",

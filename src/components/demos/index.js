@@ -8,6 +8,9 @@ import SentimentDemo from "./SentimentDemo";
 import NeuralNetDemo from "./NeuralNetDemo";
 import AutoScalingDemo from "./AutoScalingDemo";
 import LiveAnalyticsDemo from "./LiveAnalyticsDemo";
+import LeadManagementDemo from "./LeadManagementDemo";
+import AppointmentDemo from "./AppointmentDemo";
+import CrmDashboardDemo from "./CrmDashboardDemo";
 
 // Keys match `demo` in projects/services and `key` in techDemos (src/data/siteContent.js).
 export const demos = {
@@ -21,4 +24,7 @@ export const demos = {
   "neural-net": NeuralNetDemo,
   autoscaling: AutoScalingDemo,
   "live-analytics": LiveAnalyticsDemo,
+  "lead-management": LeadManagementDemo,
+  appointment: AppointmentDemo,
+  "crm-dashboard": CrmDashboardDemo,
 };

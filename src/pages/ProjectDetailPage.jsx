@@ -86,7 +86,7 @@ export default function ProjectDetailPage() {
             Interactive demo
           </h2>
           <p className="mt-4 max-w-3xl text-gray-300" data-testid="demo-disclaimer">
-            {project.label}: built in-house by Devtreez with simulated data to show the engineering approach. It is not a client project and shows no client results.
+            {project.label}. Built in-house by Devtreez with simulated data to show the engineering approach; it shows no client results.
           </p>
         </Reveal>
         <Reveal delay={0.1} className="mt-10">
@@ -97,8 +97,8 @@ export default function ProjectDetailPage() {
       {/* Story */}
       <section className="max-w-7xl mx-auto px-6 lg:px-8 pb-20 grid md:grid-cols-2 gap-6">
         {[
-          { icon: Target, title: "The scenario", text: project.challenge },
-          { icon: Lightbulb, title: "How the demo approaches it", text: project.solution },
+          { icon: Target, title: "Business problem", text: project.challenge },
+          { icon: Lightbulb, title: "Proposed solution", text: project.solution },
         ].map(({ icon: CardIcon, title, text }, i) => (
           <Reveal key={title} delay={i * 0.1}>
             <div className="h-full rounded-3xl border border-white/10 bg-surface p-8">
@@ -117,6 +117,12 @@ export default function ProjectDetailPage() {
                   <Check size={18} className="text-brand shrink-0 mt-0.5" />
                   {f}
                 </li>
+              ))}
+            </ul>
+            <h3 className="mt-8 font-display text-xl font-semibold">Technology stack</h3>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {project.tags.map((t) => (
+                <li key={t} className="rounded-full border border-white/10 px-3 py-1.5 text-sm text-gray-300">{t}</li>
               ))}
             </ul>
           </div>
@@ -139,7 +145,18 @@ export default function ProjectDetailPage() {
         </Link>
       </nav>
 
-      <ReviewCta location="project_detail_cta" />
+      {project.service && (
+        <div className="max-w-7xl mx-auto px-6 lg:px-8 pt-10">
+          <Link
+            to={`/services/${project.service}`}
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 px-5 font-semibold hover:border-brand/60 hover:text-brand"
+          >
+            Related service <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+        </div>
+      )}
+
+      <ReviewCta title="Discuss a similar project." location="project_detail_cta" />
     </>
   );
 }

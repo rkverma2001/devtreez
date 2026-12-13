@@ -1,17 +1,23 @@
 import { contactInfo, projects } from "../data/siteContent";
 import { solutions } from "../data/solutions";
 import { homeFaqs, planFaqs, plans } from "../data/plans";
+import { services, tiers } from "../data/globalServices";
+import { industries } from "../data/industries";
+import { globalFaqs, pricingFaqs } from "../data/globalContent";
 
 export const SITE_URL = "https://www.devtreez.com";
 export const SITE_NAME = "Devtreez";
 const OG_IMAGE = `${SITE_URL}/images/og-image.png`;
 
 // Date of the last content change, used as <lastmod> in the sitemap. Update when a page changes.
-const UPDATED = "2026-11-24";
+const UPDATED = "2026-12-13";
+const INDIA_UPDATED = "2026-12-13";
 
 const ORG_ID = `${SITE_URL}/#organization`;
+const WORLDWIDE = ["Worldwide", { "@type": "Country", name: "United States" }, { "@type": "Country", name: "United Kingdom" }, { "@type": "Country", name: "Canada" }, { "@type": "Country", name: "Australia" }, { "@type": "Country", name: "United Arab Emirates" }, { "@type": "Country", name: "India" }];
 
-// Only facts that are verifiable: name, site, logo, contact details and city. No ratings, reviews or awards.
+// Only facts that are verifiable: name, site, logo, contact details and city. No ratings, reviews,
+// awards, offices or partnerships.
 const organization = {
   "@type": ["Organization", "ProfessionalService"],
   "@id": ORG_ID,
@@ -19,13 +25,14 @@ const organization = {
   url: SITE_URL,
   logo: `${SITE_URL}/images/icon-512.png`,
   image: OG_IMAGE,
+  slogan: "Build Smarter. Automate Faster. Scale Without Limits.",
   description:
-    "Managed business-systems partner for SMEs in India and worldwide: business-setup coordination, managed IT, CRM, digital growth, custom software and practical AI automation.",
+    "Remote-first technology company based in India that helps businesses worldwide build digital products, automate operations with AI and scale through software.",
   email: contactInfo.email,
   telephone: "+91-8707878731",
   address: { "@type": "PostalAddress", addressLocality: "New Delhi", addressRegion: "Delhi", addressCountry: "IN" },
-  areaServed: [{ "@type": "Country", name: "India" }, "Worldwide"],
-  contactPoint: [{ "@type": "ContactPoint", contactType: "sales", telephone: "+91-8707878731", email: contactInfo.email, areaServed: ["IN", "Worldwide"] }],
+  areaServed: WORLDWIDE,
+  contactPoint: [{ "@type": "ContactPoint", contactType: "sales", telephone: "+91-8707878731", email: contactInfo.email, areaServed: "Worldwide", availableLanguage: ["English", "Hindi"] }],
 };
 
 const website = {
@@ -53,73 +60,76 @@ const faqPage = (faqs) => ({
 
 const amount = (text) => Number(String(text).replace(/[^\d]/g, ""));
 
-// Service + Offer for the managed plans, in INR (India) and USD (international). Prices exclude tax.
-const plansService = {
+// Starting-price offer in canonical USD. "+"/from prices use minPrice.
+const usdOffer = (t, url) => ({
+  "@type": "Offer",
+  name: t.name,
+  priceCurrency: "USD",
+  url,
+  priceSpecification: {
+    "@type": t.unit ? "UnitPriceSpecification" : "PriceSpecification",
+    priceCurrency: "USD",
+    minPrice: t.basePrice,
+    ...(t.unit ? { unitText: "MONTH" } : {}),
+    valueAddedTaxIncluded: false,
+  },
+});
+
+// India plans: Service + Offer in INR. Custom is quoted after discovery, so it has no Offer price.
+const indiaPlansService = {
   "@type": "Service",
-  name: "Managed business systems plans",
+  name: "Devtreez India managed business-systems plans",
   serviceType: "Managed business systems",
   provider: { "@id": ORG_ID },
-  areaServed: [{ "@type": "Country", name: "India" }, "Worldwide"],
-  url: `${SITE_URL}/pricing`,
+  areaServed: { "@type": "Country", name: "India" },
+  url: `${SITE_URL}/india/plans`,
   offers: plans
-    // Custom is quoted after discovery, so it has no fixed Offer price.
     .filter((p) => p.monthlyPrice && p.annualPrice)
     .flatMap((p) =>
       [
-        ["INR", p.monthlyPrice, p.annualPrice, "India"],
-        ["USD", p.usd.monthlyPrice, p.usd.annualPrice, "international"],
-      ].flatMap(([currency, monthly, annual, market]) =>
-        [
-          [`${p.name} (monthly, ${market})`, monthly, "MONTH"],
-          [`${p.name} (annual, paid upfront, ${market})`, annual, "ANN"],
-        ].map(([name, price, unitText]) => ({
-          "@type": "Offer",
-          name,
-          priceCurrency: currency,
-          price: amount(price),
-          priceSpecification: { "@type": "UnitPriceSpecification", price: amount(price), priceCurrency: currency, unitText, valueAddedTaxIncluded: false },
-          url: `${SITE_URL}/pricing`,
-        }))
-      )
+        [`${p.name} (monthly)`, p.monthlyPrice, "MONTH"],
+        [`${p.name} (annual, paid upfront)`, p.annualPrice, "ANN"],
+      ].map(([name, price, unitText]) => ({
+        "@type": "Offer",
+        name,
+        priceCurrency: "INR",
+        price: amount(price),
+        priceSpecification: { "@type": "UnitPriceSpecification", price: amount(price), priceCurrency: "INR", unitText, valueAddedTaxIncluded: false },
+        url: `${SITE_URL}/india/plans`,
+      }))
     ),
 };
 
 const pages = {
   "/": {
-    title: "Managed Business Services, IT & AI Automation for SMEs | Devtreez",
+    title: "AI Automation & Custom Software Development Company | Devtreez",
     description:
-      "One partner for business setup coordination, managed IT, CRM, digital growth, software and practical AI automation for growing SMEs in India and worldwide.",
-    schema: [faqPage(homeFaqs)],
+      "Build smarter, automate faster and scale without limits. Devtreez builds websites, apps, CRMs, AI agents and automation for businesses worldwide, remotely from India.",
+    schema: [faqPage(globalFaqs)],
   },
-  "/solutions": {
-    title: "Solutions: Six Connected Business Systems for SMEs | Devtreez",
+  "/services": {
+    title: "Services: Web, AI Automation, Custom Software & Mobile Apps | Devtreez",
     description:
-      "Business launch and compliance coordination, managed IT and email, CRM and operations, digital growth, AI automation and custom software, under one plan.",
-    crumbs: [["Solutions", "/solutions"]],
+      "Website and e-commerce development, AI automation and agents, custom CRM and software, mobile apps, digital marketing and managed IT, with clear starting prices in USD.",
+    crumbs: [["Services", "/services"]],
+  },
+  "/industries": {
+    title: "Industry Solutions: Software & AI Automation by Industry | Devtreez",
+    description:
+      "Software, AI and automation for education, real estate, healthcare administration, retail, professional services, finance, recruitment and logistics.",
+    crumbs: [["Industries", "/industries"]],
   },
   "/pricing": {
-    title: "Plans & Pricing: Managed Business Systems from ₹4,999 or $99/month | Devtreez",
+    title: "Pricing: Websites from $499, AI Automation from $499 | Devtreez",
     description:
-      "India: Essential ₹4,999, Growth ₹9,999, Business Pro ₹19,999 a month. International: $99, $199, $399. Custom from ₹30,000 or $599. Annual: 12 months for the price of 10.",
+      "Indicative starting prices in USD for websites, e-commerce, AI automation, AI agents, CRMs, apps and managed services, viewable in 12 currencies, plus India plans in INR.",
     crumbs: [["Pricing", "/pricing"]],
-    schema: [plansService, faqPage(planFaqs)],
-  },
-  "/how-it-works": {
-    title: "How It Works: Assess, Prioritise, Manage, Review | Devtreez",
-    description:
-      "A practical monthly operating rhythm: free review, agreed scope and owners, onboarding, a managed service desk with task tracking, and regular improvement reviews.",
-    crumbs: [["How it works", "/how-it-works"]],
-  },
-  "/who-we-help": {
-    title: "Who We Help: Growing SMEs in India and Worldwide | Devtreez",
-    description:
-      "Managed business systems for distributors, manufacturers, professional-services firms, retail and e-commerce businesses and growing SMEs in India and worldwide.",
-    crumbs: [["Who we help", "/who-we-help"]],
+    schema: [faqPage(pricingFaqs)],
   },
   "/work": {
-    title: "Work & Demos: Interactive AI and Software Demos | Devtreez",
+    title: "Work & Demos: AI and Software Concept Demonstrations | Devtreez",
     description:
-      "Try clearly labelled interactive concept demos of AI support, document automation, dashboards and commerce, built in-house to show our engineering approach.",
+      "Interactive concept demonstrations: AI support agent, AI lead management, appointment booking, CRM dashboard, AI learning platform and e-commerce. Not client projects.",
     crumbs: [["Work & demos", "/work"]],
   },
   "/technology-lab": {
@@ -132,33 +142,110 @@ const pages = {
     ],
   },
   "/about": {
-    title: "About Devtreez: A Technical Partner for Growing Businesses",
+    title: "About Devtreez: Remote-First Technology Partner Based in India",
     description:
-      "Devtreez is a New Delhi technology company that sets up, runs and improves business systems for growing SMEs in India and worldwide, with a clear partner-working standard.",
+      "Devtreez is a founder-led, remote-first technology company in New Delhi building digital products, AI automation and custom software for businesses worldwide.",
     crumbs: [["About", "/about"]],
   },
   "/contact": {
-    title: "Contact Devtreez: Tell Us What’s Slowing Your Growth",
+    title: "Contact Devtreez: Start Your Software or AI Project",
     description:
-      "Tell us about your business, tools and bottlenecks. We reply within one business day with next steps for a free Business Systems Review.",
+      "Send your project details: service, budget, timeline and goals. We reply within one business day and can schedule a call in your time zone.",
     crumbs: [["Contact", "/contact"]],
   },
-  "/book-business-systems-review": {
-    title: "Book a Free Business Systems Review | Devtreez",
+  "/book-consultation": {
+    title: "Book a Free Consultation | Devtreez",
     description:
-      "Request a free 30-minute review of your tools, vendors and bottlenecks. Tell us the times that suit you and we’ll confirm within one business day.",
-    crumbs: [["Book a review", "/book-business-systems-review"]],
+      "Book a free 20–30 minute video consultation about your website, app, software or AI automation project, scheduled in your time zone.",
+    crumbs: [["Book a consultation", "/book-consultation"]],
+  },
+  "/india": {
+    title: "Devtreez India: Managed Business Systems for Indian SMEs",
+    description:
+      "Monthly business-systems plans for Indian SMEs in INR: business-setup coordination, managed IT and email, CRM, digital growth, website care and AI automation.",
+    crumbs: [["India", "/india"]],
+    schema: [faqPage(homeFaqs)],
+    updated: INDIA_UPDATED,
+  },
+  "/india/plans": {
+    title: "Devtreez India Plans: From ₹4,999/month | Devtreez",
+    description:
+      "Essential ₹4,999, Growth ₹9,999 and Business Pro ₹19,999 a month, or Custom from ₹30,000, for SMEs in India. Annual: 12 months for the price of 10. GST extra.",
+    crumbs: [["India", "/india"], ["Plans", "/india/plans"]],
+    schema: [indiaPlansService, faqPage(planFaqs)],
+    updated: INDIA_UPDATED,
+  },
+  "/solutions": {
+    title: "Devtreez India Solutions: Six Connected Business Systems",
+    description:
+      "For Indian SMEs: business launch and compliance coordination, managed IT and email, CRM and operations, digital growth, AI automation and custom software, under one plan.",
+    crumbs: [["India", "/india"], ["Solutions", "/solutions"]],
+  },
+  "/how-it-works": {
+    title: "How Devtreez India Works: Assess, Prioritise, Manage, Review",
+    description:
+      "The monthly operating rhythm behind Devtreez India plans: free review, agreed scope and owners, onboarding, a managed service desk and regular improvement reviews.",
+    crumbs: [["India", "/india"], ["How it works", "/how-it-works"]],
+  },
+  "/who-we-help": {
+    title: "Who Devtreez India Helps: Distributors, Manufacturers & SMEs",
+    description:
+      "Managed business systems for Indian distributors, manufacturers, professional-services firms, retail and e-commerce businesses and growing local SMEs.",
+    crumbs: [["India", "/india"], ["Who we help", "/who-we-help"]],
+  },
+  "/book-business-systems-review": {
+    title: "Book a Free Business Systems Review (India) | Devtreez",
+    description:
+      "For Indian SMEs: request a free 30-minute review of your tools, vendors and bottlenecks. Tell us the times that suit you and we’ll confirm within one business day.",
+    crumbs: [["India", "/india"], ["Book a review", "/book-business-systems-review"]],
   },
   "/privacy": { title: "Privacy Policy | Devtreez", description: "How Devtreez collects, uses and protects the details you send us." },
-  "/terms": { title: "Terms of Service | Devtreez", description: "The terms that apply to the Devtreez website, plan scope, regulated services and AI features." },
-  "/cookies": { title: "Cookie Policy | Devtreez", description: "How the Devtreez website uses cookies and how to change your analytics choice." },
+  "/terms": { title: "Terms of Service | Devtreez", description: "The terms that apply to the Devtreez website, pricing, plan scope, regulated services and AI features." },
+  "/cookies": { title: "Cookie Policy | Devtreez", description: "How the Devtreez website uses cookies and local storage, and how to change your analytics choice." },
 };
+
+for (const sv of services) {
+  const url = `${SITE_URL}/services/${sv.slug}`;
+  pages[`/services/${sv.slug}`] = {
+    title: sv.metaTitle,
+    description: sv.metaDescription,
+    crumbs: [
+      ["Services", "/services"],
+      [sv.name, `/services/${sv.slug}`],
+    ],
+    schema: [
+      {
+        "@type": "Service",
+        name: sv.name,
+        serviceType: sv.name,
+        description: sv.metaDescription,
+        url,
+        provider: { "@id": ORG_ID },
+        areaServed: WORLDWIDE,
+        offers: sv.tiers.map((id) => usdOffer(tiers[id], url)),
+      },
+      faqPage(sv.faqs),
+    ],
+  };
+}
+
+for (const ind of industries) {
+  pages[`/industries/${ind.slug}`] = {
+    title: ind.metaTitle,
+    description: ind.metaDescription,
+    crumbs: [
+      ["Industries", "/industries"],
+      [ind.name, `/industries/${ind.slug}`],
+    ],
+  };
+}
 
 for (const s of solutions) {
   pages[`/solutions/${s.slug}`] = {
     title: s.metaTitle,
     description: s.metaDescription,
     crumbs: [
+      ["India", "/india"],
       ["Solutions", "/solutions"],
       [s.name, `/solutions/${s.slug}`],
     ],
@@ -169,7 +256,7 @@ for (const s of solutions) {
         description: s.metaDescription,
         url: `${SITE_URL}/solutions/${s.slug}`,
         provider: { "@id": ORG_ID },
-        areaServed: [{ "@type": "Country", name: "India" }, "Worldwide"],
+        areaServed: { "@type": "Country", name: "India" },
       },
       faqPage(s.faqs),
     ],
@@ -178,8 +265,8 @@ for (const s of solutions) {
 
 for (const p of projects) {
   pages[`/projects/${p.slug}`] = {
-    title: `${p.title}: ${p.label} | Devtreez`,
-    description: `${p.description} An interactive concept demo built with simulated data.`,
+    title: `${p.title}: Concept Demonstration | Devtreez`,
+    description: `${p.description} A concept demonstration built with simulated data; not a client project.`,
     crumbs: [
       ["Work & demos", "/work"],
       [p.title, `/projects/${p.slug}`],
@@ -197,6 +284,7 @@ const notFound = {
 
 // Pre-rendered but kept out of search results and the sitemap.
 const privatePages = {
+  "/admin": { title: "Admin | Devtreez", description: "Devtreez administration.", noindex: true },
   "/careers": {
     title: "Careers | Devtreez",
     description: "Hiring updates from Devtreez.",
@@ -229,14 +317,18 @@ export function getPageMeta(pathname) {
 }
 
 /** Head tags for a page, as plain objects so both the browser and the pre-renderer can use them. */
+// Optional Google Search Console verification token (VITE_GSC_VERIFICATION, a public value).
+const GSC_TOKEN = import.meta.env.VITE_GSC_VERIFICATION;
+
 export function getHeadTags(meta) {
   return [
+    ...(GSC_TOKEN ? [{ tag: "meta", key: "name", attrs: { name: "google-site-verification", content: GSC_TOKEN } }] : []),
     { tag: "meta", key: "name", attrs: { name: "description", content: meta.description } },
     { tag: "meta", key: "name", attrs: { name: "robots", content: meta.noindex ? "noindex, follow" : "index, follow, max-image-preview:large" } },
     ...(meta.noindex ? [] : [{ tag: "link", key: "rel", attrs: { rel: "canonical", href: meta.url } }]),
     { tag: "meta", key: "property", attrs: { property: "og:type", content: "website" } },
     { tag: "meta", key: "property", attrs: { property: "og:site_name", content: SITE_NAME } },
-    { tag: "meta", key: "property", attrs: { property: "og:locale", content: "en_IN" } },
+    { tag: "meta", key: "property", attrs: { property: "og:locale", content: "en_US" } },
     { tag: "meta", key: "property", attrs: { property: "og:title", content: meta.title } },
     { tag: "meta", key: "property", attrs: { property: "og:description", content: meta.description } },
     { tag: "meta", key: "property", attrs: { property: "og:url", content: meta.url } },
