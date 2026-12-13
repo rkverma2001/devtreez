@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { contactInfo, INDIA_CTA, PRIMARY_CTA } from "../../data/siteContent";
 import { services } from "../../data/globalServices";
 import { GA_ID, openConsentSettings, track } from "../../lib/analytics";
+import SocialIcons from "./SocialIcons";
 
 const groups = [
   { title: "Services", links: [...services.map((sv) => [`/services/${sv.slug}`, sv.name]), ["/pricing", "Pricing"]] },
@@ -72,6 +73,7 @@ const Footer = () => {
                 <MapPin size={15} className="text-brand" aria-hidden="true" /> {contactInfo.address}
               </p>
             </address>
+            <SocialIcons className="mt-4" />
           </div>
 
           {groups.map((g) => (

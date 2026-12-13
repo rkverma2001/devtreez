@@ -118,3 +118,13 @@ describe("hosting redirects", () => {
     expect(full).not.toMatch(/award|certified|testimonial|offices in/i);
   });
 });
+
+describe("social profiles", () => {
+  it("lists only real profile URLs in the organisation's sameAs", async () => {
+    const { activeSocialLinks } = await import("../data/social");
+    const org = getPageMeta("/").jsonLd["@graph"].find((n) => n["@id"]?.endsWith("#organization"));
+    expect(org.sameAs).toEqual(activeSocialLinks.map((s) => s.url));
+    expect(org.sameAs).toContain("https://www.linkedin.com/company/devtreez/");
+    for (const url of org.sameAs) expect(url).not.toMatch(/[?]/);
+  });
+});

@@ -3,6 +3,7 @@ import { solutions } from "../data/solutions";
 import { homeFaqs, planFaqs, plans } from "../data/plans";
 import { services, tiers } from "../data/globalServices";
 import { industries } from "../data/industries";
+import { activeSocialLinks } from "../data/social";
 import { globalFaqs, pricingFaqs } from "../data/globalContent";
 
 export const SITE_URL = "https://www.devtreez.com";
@@ -35,8 +36,8 @@ const organization = {
   address: { "@type": "PostalAddress", addressLocality: "New Delhi", addressRegion: "Delhi", addressCountry: "IN" },
   areaServed: WORLDWIDE,
   knowsAbout: ["Website development", "E-commerce development", "AI automation", "AI agents", "Retrieval-augmented generation (RAG)", "Custom CRM development", "Custom software development", "SaaS development", "Mobile app development", "Digital marketing and SEO", "Managed IT services"],
-  // Add official profile URLs here (LinkedIn, X, Instagram, GitHub, Google Business Profile) once they exist.
-  sameAs: [],
+  // Official profiles from data/social.js (only those with a URL).
+  sameAs: activeSocialLinks.map((s) => s.url),
   contactPoint: [{ "@type": "ContactPoint", contactType: "sales", telephone: "+91-8707878731", email: contactInfo.email, areaServed: "Worldwide", availableLanguage: ["English", "Hindi"] }],
 };
 
