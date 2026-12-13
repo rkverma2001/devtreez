@@ -1,8 +1,5 @@
 @import "tailwindcss";
 
-/* light:… utilities apply only in the light theme. */
-@custom-variant light (&:where([data-theme="light"] *));
-
 @theme {
   --color-ink: #05070a;
   --color-surface: #0b1210;
@@ -33,61 +30,6 @@ html {
   scroll-behavior: smooth;
   color-scheme: dark;
 }
-
-/*
- * Light theme. Components use the same Tailwind colour names in both themes; here the
- * tokens are remapped (foreground "white" becomes near-black, "ink"/"surface" become light,
- * accents get darker so text keeps WCAG AA contrast on white). The theme is chosen by the
- * inline script in index.html (saved choice, else dark) before first paint.
- */
-/* `.tone-light` applies the same palette to one section: light bands on dark-theme pages. */
-:root[data-theme="light"],
-.tone-light {
-  color-scheme: light;
-  /* Pure white page and cards; structure comes from borders, not tinted panels. */
-  --color-ink: #ffffff;
-  --color-surface: #ffffff;
-  /* Foreground: slate navy rather than black. */
-  --color-white: #0f172a;
-  /* Deep emerald brand (keeps the green identity, 5.5:1 on white) with a blue accent. */
-  --color-brand: #047857;
-  --color-volt: #065f46;
-  --color-aqua: #0369a1;
-  --color-on-brand: #ffffff;
-  --color-gray-100: #0f172a;
-  --color-gray-200: #1e293b;
-  --color-gray-300: #334155;
-  --color-gray-400: #475569;
-  --color-gray-500: #64748b;
-  --color-slate-300: #334155;
-  --color-slate-400: #475569;
-  --color-slate-500: #64748b;
-  --color-red-300: #b91c1c;
-  --color-red-400: #c62828;
-}
-
-/* Light mode keeps every panel white: subtle tinted fills from the dark design are neutralised. */
-:is(:root[data-theme="light"], .tone-light)
-  :is(
-    [class~="bg-brand/5"], [class~="bg-brand/10"], [class~="bg-brand/15"],
-    [class~="bg-brand/[0.06]"], [class~="bg-brand/[0.07]"], [class~="bg-brand/[0.08]"],
-    [class~="bg-white/5"], [class~="bg-white/[0.02]"], [class~="bg-white/[0.03]"], [class~="bg-white/[0.04]"],
-    [class~="bg-aqua/10"], [class~="bg-aqua/[0.06]"]
-  ) {
-  background-color: #ffffff;
-}
-
-/* Cards get a soft shadow on white so they stand apart without a coloured background. */
-:is(:root[data-theme="light"], .tone-light) :is([class~="bg-surface"]) {
-  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 4px 16px rgb(15 23 42 / 0.04);
-}
-
-/* In the dark theme a light band is a soft off-white so it reads as a deliberate section.
-   In the light theme it stays pure white like the rest of the page. */
-:root:not([data-theme="light"]) .tone-light {
-  --color-ink: #f8fafc;
-}
-
 
 body {
   @apply bg-ink text-white font-sans antialiased;
@@ -121,7 +63,7 @@ body {
 }
 
 /* ───────────── Art system: original illustrations and backdrops (src/components/art) ─────────────
- * Every colour comes from these tokens so each piece has a dark and a light rendition. */
+ * Every colour comes from these tokens. */
 :root {
   --art-a: #22c55e;
   --art-b: #22d3ee;
@@ -141,25 +83,6 @@ body {
   --aurora-grid: rgba(255, 255, 255, 0.06);
   --aurora-noise: 0.09;
 }
-:root[data-theme="light"] {
-  --art-a: #10b981;
-  --art-b: #0ea5e9;
-  --art-c: #84cc16;
-  --art-d: #6366f1;
-  --art-bg1: #f3faf7;
-  --art-bg2: #eef5fb;
-  --art-panel: rgba(255, 255, 255, 0.92);
-  --art-panel-2: rgba(255, 255, 255, 1);
-  --art-line: rgba(15, 23, 42, 0.1);
-  --art-ink: rgba(15, 23, 42, 0.42);
-  --art-ink-soft: rgba(15, 23, 42, 0.1);
-  --art-glow: 0.28;
-  --aurora-1: rgba(16, 185, 129, 0.13);
-  --aurora-2: rgba(14, 165, 233, 0.1);
-  --aurora-3: rgba(99, 102, 241, 0.08);
-  --aurora-grid: rgba(15, 23, 42, 0.05);
-  --aurora-noise: 0.035;
-}
 
 @keyframes art-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 @keyframes art-float-alt { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
@@ -171,7 +94,7 @@ body {
 @keyframes aurora-drift-2 { 0%, 100% { transform: translate(0, 0) scale(1.05); } 50% { transform: translate(-10%, 4%) scale(0.95); } }
 @keyframes aurora-drift-3 { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(4%, -8%); } }
 
-.art svg { display: block; width: 100%; height: auto; }
+.art svg { width: 100%; height: auto; vertical-align: top; }
 .art .float { animation: art-float 6s ease-in-out infinite; transform-box: fill-box; }
 .art .float-alt { animation: art-float-alt 7s ease-in-out infinite; transform-box: fill-box; }
 .art .spin { animation: art-spin 24s linear infinite; transform-box: fill-box; transform-origin: center; }

@@ -18,20 +18,21 @@ describe("navigation", () => {
     expect(within(mainNav()).getByLabelText("Display currency")).toBeTruthy();
   });
 
-  it("India pages show the India menu and review CTA, without a currency selector", async () => {
+  it("India pages show the India menu and review CTA", async () => {
     renderApp("/india");
     await screen.findAllByRole("heading", { level: 1 });
     expect(labels()).toEqual(["India home", "Solutions", "Plans", "How it works", "Who we help"]);
     expect(within(mainNav()).getByRole("link", { name: "Free review" }).getAttribute("href")).toBe("/book-business-systems-review");
-    expect(within(mainNav()).queryByLabelText("Display currency")).toBeNull();
   });
 
-  it("has a Global / India market switch", async () => {
+  it("has no Global / India switch, only a currency selector showing the symbol", async () => {
     renderApp("/");
     await screen.findAllByRole("heading", { level: 1 });
-    const markets = screen.getAllByRole("navigation", { name: "Market" })[0];
-    expect(within(markets).getByRole("link", { name: "Global" }).getAttribute("aria-current")).toBe("page");
-    expect(within(markets).getByRole("link", { name: "India" }).getAttribute("href")).toBe("/india");
+    expect(screen.queryByRole("navigation", { name: "Market" })).toBeNull();
+    expect(within(mainNav()).queryByRole("link", { name: "Global" })).toBeNull();
+    const select = within(mainNav()).getByLabelText("Display currency");
+    expect(select.parentElement.textContent).toContain("$ USD");
+    expect([...select.options].map((o) => o.textContent)).toContain("₹ INR – Indian Rupee");
   });
 
   it("Services opens a keyboard-accessible menu of every service and closes on Escape", async () => {

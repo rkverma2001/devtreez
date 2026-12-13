@@ -22,6 +22,24 @@ export const CURRENCIES = [
 
 export const CURRENCY_CODES = CURRENCIES.map((c) => c.code);
 export const getCurrencyInfo = (code) => CURRENCIES.find((c) => c.code === code) ?? CURRENCIES[0];
+/** Short symbol for a currency ("$", "₹", "£"…); codes such as AED that have no symbol return the code. */
+export function currencySymbol(code) {
+  try {
+    const part = new Intl.NumberFormat("en", { style: "currency", currency: code, currencyDisplay: "narrowSymbol" })
+      .formatToParts(0)
+      .find((p) => p.type === "currency");
+    return part?.value ?? code;
+  } catch {
+    return code;
+  }
+}
+
+/** "$ USD", "₹ INR", "£ GBP"; currencies without a symbol show just the code ("AED"). */
+export const currencyBadge = (code) => {
+  const s = currencySymbol(code);
+  return s === code ? code : `${s} ${code}`;
+};
+
 export const isSupportedCurrency = (code) => CURRENCY_CODES.includes(code);
 
 // Official fixed pegs to the US dollar, used only when a rate provider doesn't publish these

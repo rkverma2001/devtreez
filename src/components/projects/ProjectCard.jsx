@@ -21,7 +21,7 @@ export default function ProjectCard({ project, className = "", location = "work"
           sizes="(min-width: 1024px) 540px, 85vw"
           className="absolute inset-0 w-full h-full object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-110"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-surface via-ink/20 to-transparent light:from-surface/50 light:via-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-surface via-ink/20 to-transparent" />
         <div className="absolute bottom-4 right-6 w-12 h-12 rounded-2xl bg-ink/70 backdrop-blur-md border border-white/20 flex items-center justify-center transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-6">
           <Icon className="w-6 h-6 text-white" />
         </div>

@@ -82,7 +82,7 @@ export default function HomePage() {
 
       {/* AI automation */}
       <Section id="ai" eyebrow="AI-powered automation" title="Automate the work that slows your team down.">
-        <div className="grid lg:grid-cols-2 gap-10 items-center">
+        <div className="grid xl:grid-cols-2 gap-10 items-center">
           <Reveal>
             <ul className="space-y-4">
               {AI_POINTS.map((p) => (
@@ -102,7 +102,7 @@ export default function HomePage() {
             </div>
           </Reveal>
           <Reveal delay={0.1}>
-            <AgentFlow className="mb-5 overflow-hidden rounded-[28px] shadow-[0_30px_80px_-30px_rgba(34,197,94,0.35)] light:shadow-[0_30px_70px_-35px_rgba(15,23,42,0.25)]" />
+            <AgentFlow className="mb-5 overflow-hidden rounded-[28px] shadow-[0_30px_80px_-30px_rgba(34,197,94,0.35)]" />
             <div className="rounded-3xl border border-white/10 bg-surface p-7">
               <p className="text-sm font-semibold text-gray-200">Implementation and running costs, kept separate</p>
               <p className="mt-3 text-gray-300 leading-relaxed">
@@ -213,8 +213,8 @@ export default function HomePage() {
         <MoreLink to="/work">See all six demos</MoreLink>
       </Section>
 
-      {/* India division: light band in the dark theme */}
-      <Section id="india" tone="light" eyebrow="Devtreez India" title="Running a business in India? We have monthly plans for that.">
+      {/* India division: a highlighted band */}
+      <Section id="india" tone="band" eyebrow="Devtreez India" title="Running a business in India? We have monthly plans for that.">
         <div className="grid lg:grid-cols-[1.4fr_1fr] gap-8 items-center">
           <p className="text-lg text-gray-300 leading-relaxed">
             Devtreez India offers managed business-systems subscriptions for Indian SMEs, in INR: business-setup coordination with your CA or CS,

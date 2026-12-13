@@ -4,7 +4,7 @@ import Reveal from "./Reveal";
 export default function Section({ id, eyebrow, title, intro, children, className = "", width = "max-w-7xl", align = "left", tone }) {
   const headId = id ? `${id}-heading` : undefined;
   return (
-    <section id={id} aria-labelledby={headId} className={`scroll-mt-28 py-16 lg:py-24 ${tone === "light" ? "tone-light bg-ink text-white" : ""} ${className}`}>
+    <section id={id} aria-labelledby={headId} className={`scroll-mt-28 py-16 lg:py-24 ${tone === "band" ? "relative border-y border-white/10 bg-gradient-to-b from-surface via-surface/60 to-ink" : ""} ${className}`}>
       <div className={`${width} mx-auto px-4 sm:px-6 lg:px-8`}>
         {(eyebrow || title) && (
           <Reveal className={`max-w-3xl ${align === "center" ? "mx-auto text-center" : ""}`}>

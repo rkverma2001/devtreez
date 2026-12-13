@@ -74,7 +74,7 @@ const content = {
       ["What cookies are", "Cookies are small files stored by your browser that help websites work or understand how they are used."],
       [
         "Cookies we use",
-        "Essential storage in your browser remembers your cookie choice, theme (light or dark), display currency, cached exchange rates, chat conversation and the campaign source of your visit. Google Analytics cookies (named _ga and _ga_*) are set only if you choose “Accept analytics”. The booking calendar (Calendly), when offered, loads only after you click to show it and then uses its own cookies.",
+        "Essential storage in your browser remembers your cookie choice, display currency, cached exchange rates, chat conversation and the campaign source of your visit. Google Analytics cookies (named _ga and _ga_*) are set only if you choose “Accept analytics”. The booking calendar (Calendly), when offered, loads only after you click to show it and then uses its own cookies.",
       ],
       [
         "Changing your choice",

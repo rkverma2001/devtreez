@@ -4,7 +4,6 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
 import { INDIA_CTA, indiaNavItems, isIndiaPath, navItems, PRIMARY_CTA } from "../../data/siteContent";
 import { track } from "../../lib/analytics";
-import ThemeToggle from "../theme/ThemeToggle";
 import CurrencySelector from "../currency/CurrencySelector";
 
 const linkClass = (isActive) =>
@@ -94,30 +93,6 @@ function DropdownMenu({ item }) {
 }
 
 /** Switch between Devtreez Global and Devtreez India. */
-function MarketSwitch({ india, className = "inline-flex" }) {
-  const base = "inline-flex min-h-9 items-center rounded-full px-3 text-xs font-semibold transition-colors";
-  // `className` must include the display utility (e.g. "inline-flex" or "hidden xl:inline-flex").
-  return (
-    <nav aria-label="Market" className={`rounded-full border border-white/15 p-0.5 ${className}`}>
-      <Link
-        to="/"
-        aria-current={!india ? "page" : undefined}
-        onClick={() => track("market_switch", { market: "global" })}
-        className={`${base} ${!india ? "bg-white/10 text-white" : "text-gray-400 hover:text-white"}`}
-      >
-        Global
-      </Link>
-      <Link
-        to="/india"
-        aria-current={india ? "page" : undefined}
-        onClick={() => track("market_switch", { market: "india" })}
-        className={`${base} ${india ? "bg-white/10 text-white" : "text-gray-400 hover:text-white"}`}
-      >
-        India
-      </Link>
-    </nav>
-  );
-}
 
 const Navbar = () => {
   const [mobileMenu, setMobileMenu] = useState(false);
@@ -161,17 +136,16 @@ const Navbar = () => {
       <div className="max-w-7xl mx-auto">
         <nav
           aria-label="Main"
-          className={`backdrop-blur-xl border rounded-full pl-4 pr-2 sm:pl-5 lg:pl-6 flex items-center justify-between gap-3 transition-all duration-500 ${
+          className={`backdrop-blur-xl border rounded-full pl-3 pr-1.5 min-[360px]:pl-4 min-[360px]:pr-2 sm:pl-5 lg:pl-6 flex items-center justify-between gap-2 min-[360px]:gap-3 transition-all duration-500 ${
             scrolled ? "h-16 bg-ink/90 border-white/10 shadow-lg shadow-black/10" : "h-[4.5rem] bg-ink/50 border-white/10"
           }`}
         >
-          <Link to={india ? "/india" : "/"} className="flex min-h-11 shrink-0 items-center gap-2.5" aria-label={india ? "Devtreez India home" : "Devtreez home"}>
-            <img src="/images/devtreez-logo.webp" alt="" width="40" height="40" className="w-9 h-9 object-contain" />
-            <span className="font-display text-2xl font-bold" aria-hidden="true">
+          <Link to={india ? "/india" : "/"} className="flex min-h-11 shrink-0 items-center gap-2 min-[360px]:gap-2.5" aria-label={india ? "Devtreez India home" : "Devtreez home"}>
+            <img src="/images/devtreez-logo.webp" alt="" width="40" height="40" className="w-8 h-8 min-[360px]:w-9 min-[360px]:h-9 object-contain" />
+            <span className="font-display text-[1.35rem] min-[360px]:text-2xl font-bold" aria-hidden="true">
               <span className="text-white">dev</span>
               <span className="text-brand">treez</span>
             </span>
-            {india && <span className="hidden sm:inline rounded-full border border-brand/40 px-2 py-0.5 text-[11px] font-semibold text-brand">India</span>}
           </Link>
 
           <ul className="hidden xl:flex items-center gap-5">
@@ -194,9 +168,7 @@ const Navbar = () => {
           </ul>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
-            <MarketSwitch india={india} className="hidden xl:inline-flex" />
-            {!india && <CurrencySelector location="header" className="hidden sm:inline-flex" />}
-            <ThemeToggle />
+            <CurrencySelector location="header" />
             <Link
               to={cta.to}
               onClick={ctaClick("nav")}
@@ -228,10 +200,6 @@ const Navbar = () => {
               transition={{ duration: 0.2 }}
               className="xl:hidden mt-3 bg-ink border border-white/10 rounded-3xl p-4 sm:p-6 max-h-[calc(100svh-6.5rem)] overflow-y-auto shadow-2xl"
             >
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/5">
-                <MarketSwitch india={india} />
-                {!india && <CurrencySelector location="mobile_menu" />}
-              </div>
               <ul className="flex flex-col">
                 {items.map((item) => (
                   <li key={item.to} className="border-b border-white/5 last:border-0">

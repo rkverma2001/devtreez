@@ -1,6 +1,6 @@
 import { useEffect, useId } from "react";
 import { ChevronDown } from "lucide-react";
-import { CURRENCIES } from "../../lib/currency/currencies";
+import { CURRENCIES, currencyBadge } from "../../lib/currency/currencies";
 import { applyDefaultCurrency, setDisplayCurrency, useDisplayCurrency } from "../../lib/currency/store";
 import { useRemoteConfig } from "../../lib/siteConfig";
 import { track } from "../../lib/analytics";
@@ -20,8 +20,8 @@ export default function CurrencySelector({ location = "header", className = "inl
       <label htmlFor={id} className={showLabel ? "mr-2 text-sm text-gray-300" : "sr-only"}>
         Display currency
       </label>
-      <span className="relative inline-flex min-h-11 items-center gap-1 rounded-full border border-white/15 pl-3.5 pr-3 text-sm font-semibold text-gray-200 hover:border-white/30 focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand">
-        <span aria-hidden="true">{currency}</span>
+      <span className="relative inline-flex min-h-11 items-center gap-1 rounded-full border border-white/15 pl-3 pr-2.5 sm:pl-3.5 sm:pr-3 text-sm font-semibold text-gray-200 hover:border-white/30 focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand">
+        <span aria-hidden="true" className="whitespace-nowrap tabular-nums">{currencyBadge(currency)}</span>
         <ChevronDown size={15} aria-hidden="true" className="text-gray-400" />
         <select
           id={id}
@@ -34,7 +34,7 @@ export default function CurrencySelector({ location = "header", className = "inl
         >
           {list.map((c) => (
             <option key={c.code} value={c.code} className="bg-ink text-white">
-              {c.code} – {c.name}
+              {currencyBadge(c.code)} – {c.name}
             </option>
           ))}
         </select>

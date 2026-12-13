@@ -17,7 +17,7 @@ export default function PageHero({ eyebrow, title, highlight, description, image
           >
             <BackgroundVideo name={video} className="w-full h-full object-cover" />
           </motion.div>
-          <div className="absolute inset-0 bg-gradient-to-b from-ink/85 via-ink/70 to-ink light:from-ink/60 light:via-ink/80 light:via-55% pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-b from-ink/85 via-ink/70 to-ink pointer-events-none" />
         </>
       )}
       {image && !video && (
@@ -30,7 +30,7 @@ export default function PageHero({ eyebrow, title, highlight, description, image
           >
             <Photo name={image} alt={imageAlt} sizes="100vw" priority className="w-full h-full object-cover" />
           </motion.div>
-          <div className="absolute inset-0 bg-gradient-to-b from-ink/85 via-ink/75 to-ink light:from-ink/60 light:via-ink/80 light:via-55%" />
+          <div className="absolute inset-0 bg-gradient-to-b from-ink/85 via-ink/75 to-ink" />
         </>
       )}
 
