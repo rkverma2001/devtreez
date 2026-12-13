@@ -106,7 +106,7 @@ export default function PricingPage() {
       </Section>
 
       {/* 4. India subscriptions (INR, never converted) */}
-      <Section id="india" tone="light" eyebrow="Devtreez India" title="Subscription plans for Indian businesses">
+      <Section id="india" tone="band" eyebrow="Devtreez India" title="Subscription plans for Indian businesses">
         <p className="max-w-3xl text-gray-300">
           Monthly business-systems plans for SMEs in India, billed in INR (excluding GST). These plans are not converted to other currencies.
         </p>

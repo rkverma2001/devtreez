@@ -27,7 +27,7 @@ export default function WhoWeHelpPage() {
                 <article id={seg.id} aria-labelledby={`${seg.id}-title`} className="scroll-mt-28 overflow-hidden rounded-[2rem] border border-white/10 bg-surface lg:grid lg:grid-cols-[2fr_3fr]">
                   <div className={`relative h-48 lg:h-auto ${i % 2 ? "lg:order-2" : ""}`}>
                     <Photo name={seg.image} alt={seg.imageAlt} sizes="(min-width: 1024px) 40vw, 100vw" className="absolute inset-0 h-full w-full object-cover" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-surface/90 to-transparent lg:bg-gradient-to-r light:from-surface/20" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-surface/90 to-transparent lg:bg-gradient-to-r" />
                   </div>
                   <div className="p-6 sm:p-9">
                     <h2 id={`${seg.id}-title`} className="flex items-center gap-3 font-display text-2xl sm:text-3xl font-bold">

@@ -52,7 +52,7 @@ export default function ServiceDetailPage() {
       </PageHero>
 
       <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 -mt-4 mb-6">
-        <div className="absolute inset-x-16 -bottom-6 top-10 rounded-full bg-brand/20 blur-3xl light:bg-brand/10" aria-hidden="true" />
+        <div className="absolute inset-x-16 -bottom-6 top-10 rounded-full bg-brand/20 blur-3xl" aria-hidden="true" />
         <ServiceArt category={category.id} className="relative aspect-[40/26] sm:aspect-[40/22] overflow-hidden rounded-[2rem] border border-white/10 shadow-2xl" />
       </div>
 

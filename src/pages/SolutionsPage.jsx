@@ -32,7 +32,7 @@ export default function SolutionsPage() {
                   >
                     <div className="relative h-40 overflow-hidden">
                       <Photo name={s.image} alt="" sizes="(min-width: 1280px) 400px, (min-width: 768px) 50vw, 100vw" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
-                      <div className="absolute inset-0 bg-gradient-to-t from-surface via-surface/40 to-transparent light:from-surface/40 light:via-transparent" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-surface via-surface/40 to-transparent" />
                       <span className="absolute bottom-4 left-6 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/20 bg-ink/70 backdrop-blur-md">
                         <Icon className="h-6 w-6 text-brand" aria-hidden="true" />
                       </span>
