@@ -26,6 +26,7 @@ export const howToWorkWithUs = [
 ];
 
 export const globalFaqs = [
+  { q: "What is Devtreez?", a: "Devtreez is a remote-first technology company based in New Delhi, India. It builds websites, e-commerce stores, AI automation, AI agents, custom CRMs, business software and mobile apps for businesses worldwide, and offers monthly business-systems plans for Indian SMEs. The website is devtreez.com." },
   { q: "Where is Devtreez based?", a: "Devtreez is a remote-first technology company based in New Delhi, India. We work with businesses worldwide remotely; we don’t have offices outside India." },
   { q: "How does pricing work?", a: "Prices on this site are indicative starting prices in US dollars. After a consultation we send a written quotation with the final scope and price. Third-party costs such as hosting, licences, AI usage and ad spend are separate." },
   { q: "Can I see prices in my currency?", a: "Yes, use the currency selector. Converted amounts are approximate and based on daily exchange rates; the billing currency is confirmed in your proposal and invoice." },

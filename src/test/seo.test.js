@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import process from "node:process";
-import { getHeadTags, getPageMeta, privateRoutes, routes, SITE_URL } from "../seo/meta";
+import { buildLlmsTxt, getHeadTags, getPageMeta, privateRoutes, routes, SITE_URL } from "../seo/meta";
 import { legacyRedirects } from "../data/redirects";
 import { solutions } from "../data/solutions";
 
@@ -11,7 +11,7 @@ const types = (meta) => meta.jsonLd["@graph"].flatMap((n) => [].concat(n["@type"
 describe("SEO metadata", () => {
   it("home has a global title and description", () => {
     const meta = getPageMeta("/");
-    expect(meta.title).toBe("AI Automation & Custom Software Development Company | Devtreez");
+    expect(meta.title).toBe("Devtreez | AI Automation & Custom Software Development Company");
     expect(meta.description).toMatch(/^Build smarter, automate faster and scale without limits\./);
     expect(meta.title.length).toBeLessThanOrEqual(70);
     expect(meta.description.length).toBeLessThanOrEqual(175);
@@ -96,5 +96,25 @@ describe("hosting redirects", () => {
     for (const [from, to] of legacyRedirects) {
       expect(redirects).toContainEqual({ source: from, destination: to, type: 301 });
     }
+  });
+
+  it("leads with the brand and describes the organisation for brand searches", () => {
+    const meta = getPageMeta("/");
+    expect(meta.title.startsWith("Devtreez")).toBe(true);
+    const org = meta.jsonLd["@graph"].find((n) => n["@id"]?.endsWith("#organization"));
+    expect(org.alternateName).toContain("Devtreez Global");
+    expect(org.knowsAbout.length).toBeGreaterThan(5);
+    const faq = meta.jsonLd["@graph"].find((n) => n["@type"] === "FAQPage");
+    expect(faq.mainEntity[0].name).toBe("What is Devtreez?");
+  });
+
+  it("builds llms.txt summaries with every service and no unverifiable claims", () => {
+    const short = buildLlmsTxt();
+    const full = buildLlmsTxt({ full: true });
+    expect(short.startsWith("# Devtreez\n")).toBe(true);
+    expect(short).toContain("https://www.devtreez.com/services/ai-agent-development");
+    expect(full).toContain("### What is Devtreez?");
+    expect(full.length).toBeGreaterThan(short.length);
+    expect(full).not.toMatch(/award|certified|testimonial|offices in/i);
   });
 });

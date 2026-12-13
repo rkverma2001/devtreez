@@ -9,7 +9,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = join(root, "dist");
 const ssrDir = join(root, "dist-ssr");
 
-const { render, routes, privateRoutes = [], getPageMeta, getHeadTags, SITE_URL } = await import(
+const { render, routes, privateRoutes = [], getPageMeta, getHeadTags, SITE_URL, buildLlmsTxt } = await import(
   pathToFileURL(join(ssrDir, "entry-server.js")).href
 );
 
@@ -64,7 +64,20 @@ ${routes
 </urlset>
 `;
 await writeFile(join(dist, "sitemap.xml"), sitemap);
-await writeFile(join(dist, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`);
-console.log(`  wrote sitemap.xml (${routes.length} URLs) and robots.txt`);
+// Search engines and AI answer engines (ChatGPT, Claude, Perplexity, Gemini, Copilot) are all welcome.
+const aiBots = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "Claude-User", "PerplexityBot", "Perplexity-User", "Google-Extended", "Applebot-Extended", "Bingbot", "CCBot", "meta-externalagent", "Amazonbot", "DuckAssistBot", "YouBot"];
+const robots = [
+  "User-agent: *",
+  "Allow: /",
+  "Disallow: /admin",
+  "",
+  ...aiBots.flatMap((b) => [`User-agent: ${b}`, "Allow: /", "Disallow: /admin", ""]),
+  `Sitemap: ${SITE_URL}/sitemap.xml`,
+  "",
+].join("\n");
+await writeFile(join(dist, "robots.txt"), robots);
+await writeFile(join(dist, "llms.txt"), buildLlmsTxt());
+await writeFile(join(dist, "llms-full.txt"), buildLlmsTxt({ full: true }));
+console.log(`  wrote sitemap.xml (${routes.length} URLs), robots.txt, llms.txt and llms-full.txt`);
 
 await rm(ssrDir, { recursive: true, force: true });

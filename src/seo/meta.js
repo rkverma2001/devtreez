@@ -22,8 +22,10 @@ const organization = {
   "@type": ["Organization", "ProfessionalService"],
   "@id": ORG_ID,
   name: SITE_NAME,
+  legalName: SITE_NAME,
+  alternateName: ["Devtreez Global", "Devtreez India", "devtreez.com", "Dev Treez"],
   url: SITE_URL,
-  logo: `${SITE_URL}/images/icon-512.png`,
+  logo: { "@type": "ImageObject", url: `${SITE_URL}/images/icon-512.png`, width: 512, height: 512 },
   image: OG_IMAGE,
   slogan: "Build Smarter. Automate Faster. Scale Without Limits.",
   description:
@@ -32,6 +34,9 @@ const organization = {
   telephone: "+91-8707878731",
   address: { "@type": "PostalAddress", addressLocality: "New Delhi", addressRegion: "Delhi", addressCountry: "IN" },
   areaServed: WORLDWIDE,
+  knowsAbout: ["Website development", "E-commerce development", "AI automation", "AI agents", "Retrieval-augmented generation (RAG)", "Custom CRM development", "Custom software development", "SaaS development", "Mobile app development", "Digital marketing and SEO", "Managed IT services"],
+  // Add official profile URLs here (LinkedIn, X, Instagram, GitHub, Google Business Profile) once they exist.
+  sameAs: [],
   contactPoint: [{ "@type": "ContactPoint", contactType: "sales", telephone: "+91-8707878731", email: contactInfo.email, areaServed: "Worldwide", availableLanguage: ["English", "Hindi"] }],
 };
 
@@ -39,7 +44,9 @@ const website = {
   "@type": "WebSite",
   "@id": `${SITE_URL}/#website`,
   name: SITE_NAME,
+  alternateName: ["Devtreez Global", "devtreez.com"],
   url: SITE_URL,
+  inLanguage: "en",
   publisher: { "@id": ORG_ID },
 };
 
@@ -102,7 +109,7 @@ const indiaPlansService = {
 
 const pages = {
   "/": {
-    title: "AI Automation & Custom Software Development Company | Devtreez",
+    title: "Devtreez | AI Automation & Custom Software Development Company",
     description:
       "Build smarter, automate faster and scale without limits. Devtreez builds websites, apps, CRMs, AI agents and automation for businesses worldwide, remotely from India.",
     schema: [faqPage(globalFaqs)],
@@ -341,4 +348,53 @@ export function getHeadTags(meta) {
     { tag: "meta", key: "name", attrs: { name: "twitter:description", content: meta.description } },
     { tag: "meta", key: "name", attrs: { name: "twitter:image", content: OG_IMAGE } },
   ];
+}
+
+// Plain-text summaries for AI answer engines (llms.txt convention), generated from the same data as the site.
+const money = (t) => `${t.baseCurrency === "USD" ? "$" : ""}${t.basePrice.toLocaleString("en-US")}${t.plus ? "+" : ""}${t.unit ?? ""}`;
+
+export function buildLlmsTxt({ full = false } = {}) {
+  const lines = [
+    "# Devtreez",
+    "",
+    "> Devtreez (devtreez.com) is a remote-first technology company based in New Delhi, India. It builds websites, e-commerce stores, AI automation, AI agents, custom CRMs, business software and mobile apps for businesses worldwide, and offers monthly business-systems plans for Indian SMEs.",
+    "",
+    "Key facts:",
+    `- Website: ${SITE_URL}`,
+    `- Email: ${contactInfo.email}`,
+    `- Phone: ${contactInfo.phone}`,
+    "- Location: New Delhi, India (remote-first; no offices outside India)",
+    "- Serves: clients worldwide, including the US, UK, Canada, Australia, the UAE and India",
+    "- Pricing: indicative starting prices in USD; final price confirmed in a written quotation. India plans are billed in INR.",
+    "- Free consultation: " + SITE_URL + "/book-consultation",
+    "",
+    "## Services",
+    ...services.map((s) => {
+      const from = s.tiers.map((id) => tiers[id]).filter(Boolean)[0];
+      return `- [${s.name}](${SITE_URL}/services/${s.slug})${from ? `: from ${money(from)}` : ""}. ${s.metaDescription ?? ""}`.trim();
+    }),
+    "",
+    "## Industries",
+    ...industries.map((i) => `- [${i.name}](${SITE_URL}/industries/${i.slug})`),
+    "",
+    "## Key pages",
+    `- [Pricing](${SITE_URL}/pricing): starting prices for every service, viewable in 12 currencies`,
+    `- [Work and demos](${SITE_URL}/work): interactive concept demonstrations (not client projects)`,
+    `- [About](${SITE_URL}/about)`,
+    `- [Devtreez India](${SITE_URL}/india) and [India plans](${SITE_URL}/india/plans): monthly plans in INR`,
+    `- [Contact](${SITE_URL}/contact)`,
+  ];
+  if (full) {
+    lines.push("", "## Starting prices (USD, indicative)");
+    for (const t of Object.values(tiers)) lines.push(`- ${t.name}: from ${money(t)}. ${t.description} Includes: ${t.deliverables.join("; ")}.`);
+    lines.push("", "## Frequently asked questions");
+    for (const f of [...globalFaqs, ...pricingFaqs]) lines.push(`### ${f.q}`, f.a, "");
+    for (const s of services) {
+      lines.push(`## ${s.name}`, s.intro, "", "Deliverables: " + s.deliverables.join("; ") + ".", "");
+      for (const f of s.faqs ?? []) lines.push(`### ${f.q}`, f.a, "");
+    }
+  } else {
+    lines.push("", "## Optional", `- [Full details for AI assistants](${SITE_URL}/llms-full.txt): every price, service and FAQ in plain text`);
+  }
+  return lines.join("\n") + "\n";
 }
