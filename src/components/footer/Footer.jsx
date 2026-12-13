@@ -33,7 +33,9 @@ const Footer = () => {
   return (
     <footer className="relative bg-surface text-slate-300 border-t border-white/10 pt-16 sm:pt-20">
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
-        <div className="mb-14 flex flex-col gap-5 rounded-[2rem] border border-white/10 p-6 sm:p-8 md:flex-row md:items-center md:justify-between">
+        <div className="relative isolate mb-14 flex flex-col gap-5 overflow-hidden rounded-[2rem] border border-white/10 p-6 sm:p-8 md:flex-row md:items-center md:justify-between">
+          <div aria-hidden="true" className="pointer-events-none absolute -z-10 -left-20 -top-24 h-64 w-96 rounded-full bg-brand/25 blur-3xl light:bg-brand/10" />
+          <div aria-hidden="true" className="pointer-events-none absolute -z-10 -right-16 -bottom-24 h-60 w-80 rounded-full bg-aqua/20 blur-3xl light:bg-aqua/10" />
           <div>
             <p className="font-display text-2xl font-bold text-white">Have a project in mind?</p>
             <p className="mt-1 text-slate-300">Tell us about it and we’ll reply within one business day.</p>

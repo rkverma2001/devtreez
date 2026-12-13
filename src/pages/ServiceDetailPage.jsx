@@ -11,6 +11,7 @@ import { PriceDisclosure } from "../components/currency/Price";
 import { getCategory, getService, tierList } from "../data/globalServices";
 import { projects } from "../data/siteContent";
 import { useTierOverrides } from "../lib/siteConfig";
+import ServiceArt from "../components/art/ServiceArt";
 import { track } from "../lib/analytics";
 import NotFoundPage from "./NotFoundPage";
 
@@ -49,6 +50,11 @@ export default function ServiceDetailPage() {
           </Link>
         </div>
       </PageHero>
+
+      <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 -mt-4 mb-6">
+        <div className="absolute inset-x-16 -bottom-6 top-10 rounded-full bg-brand/20 blur-3xl light:bg-brand/10" aria-hidden="true" />
+        <ServiceArt category={category.id} className="relative aspect-[40/26] sm:aspect-[40/22] overflow-hidden rounded-[2rem] border border-white/10 shadow-2xl" />
+      </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <nav aria-label="Breadcrumb" className="text-sm text-gray-400">

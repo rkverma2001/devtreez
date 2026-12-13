@@ -50,6 +50,13 @@ Clips in `public/videos/` are from [Mixkit](https://mixkit.co) under the Mixkit 
 | `typing.mp4` | https://mixkit.co/free-stock-video/typing-on-a-laptop-242/ |
 | `vision.mp4` | https://mixkit.co/free-stock-video/a-woman-wearign-a-futuristic-vr-glasses-concentrates-on-the-51214/ |
 | `lasers.mp4` | https://mixkit.co/free-stock-video/futuristic-looking-man-using-sunglasses-is-surrounded-by-lasers-50499/ |
+| `daylight-laptop.mp4` (light theme) | https://mixkit.co/free-stock-video/man-working-on-his-laptop-308/ |
+| `daylight-desk.mp4` (light theme) | https://mixkit.co/free-stock-video/hands-working-with-mouse-and-keyboard-over-a-white-desk-50609/ |
+| `daylight-coworking.mp4` (light theme) | https://mixkit.co/free-stock-video/colleagues-on-a-colorful-coworking-space-100308/ |
+
+## Original artwork
+
+The service illustrations, AI agent diagram and aurora backdrops (`src/components/art/`) are original SVG/CSS artwork made for devtreez.
 
 ## Technology logos
 

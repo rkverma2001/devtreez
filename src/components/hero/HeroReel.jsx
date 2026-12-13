@@ -1,13 +1,15 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { getTheme, subscribeTheme } from "../../lib/theme";
 import { Pause, Play } from "lucide-react";
 
 // Three-chapter background reel for the home hero: Build -> Automate -> Scale.
-// Clips are Mixkit free-license stock (see MEDIA_CREDITS.md). Phones and reduced-motion
+// Clips are Mixkit free-license stock (see MEDIA_CREDITS.md); the light theme gets brighter
+// daylight footage so the hero never looks like a dimmed dark scene. Phones and reduced-motion
 // users get the poster image only, so the video never competes for mobile LCP.
 const scenes = [
-  { video: "programmer", label: "Build", text: "Websites, apps and custom software" },
-  { video: "vision", label: "Automate", text: "AI agents and workflow automation" },
-  { video: "city", label: "Scale", text: "Systems that grow with your business" },
+  { video: "programmer", lightVideo: "daylight-laptop", label: "Build", text: "Websites, apps and custom software" },
+  { video: "vision", lightVideo: "daylight-desk", label: "Automate", text: "AI agents and workflow automation" },
+  { video: "city", lightVideo: "daylight-coworking", label: "Scale", text: "Systems that grow with your business" },
 ];
 const SCENE_MS = 6500;
 
@@ -18,6 +20,8 @@ export default function HeroReel() {
   const [reduced, setReduced] = useState(true);
   const [loaded, setLoaded] = useState(() => new Set([0, 1]));
   const videos = useRef([]);
+  // Prerendered HTML uses the dark clips; the saved theme applies right after hydration.
+  const theme = useSyncExternalStore(subscribeTheme, getTheme, () => "dark");
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce), (max-width: 767px)");
@@ -63,12 +67,14 @@ export default function HeroReel() {
     <>
       {/* Background layers */}
       <div className="absolute inset-0" aria-hidden="true">
-        {scenes.map((s, i) => (
+        {scenes.map((s, i) => {
+          const name = theme === "light" ? s.lightVideo : s.video;
+          return (
           <video
-            key={s.video}
+            key={name}
             ref={(el) => (videos.current[i] = el)}
-            poster={`/videos/${s.video}-poster.webp`}
-            src={!reduced && loaded.has(i) ? `/videos/${s.video}.mp4` : undefined}
+            poster={`/videos/${name}-poster.webp`}
+            src={!reduced && loaded.has(i) ? `/videos/${name}.mp4` : undefined}
             muted
             playsInline
             loop
@@ -77,7 +83,8 @@ export default function HeroReel() {
               i === active ? "opacity-100 scale-100" : "opacity-0 scale-105"
             }`}
           />
-        ))}
+          );
+        })}
       </div>
 
       {/* Chapter bar */}

@@ -2,6 +2,7 @@ import { motion } from "motion/react";
 import Photo from "./Photo";
 import AnimatedUnderline from "./AnimatedUnderline";
 import BackgroundVideo from "./BackgroundVideo";
+import AuroraBackdrop from "../art/AuroraBackdrop";
 
 export default function PageHero({ eyebrow, title, highlight, description, image, imageAlt = "", video, children }) {
   return (
@@ -33,6 +34,8 @@ export default function PageHero({ eyebrow, title, highlight, description, image
         </>
       )}
 
+
+      {!image && !video && <AuroraBackdrop />}
 
       <div className="relative max-w-5xl mx-auto px-6 lg:px-8 text-center">
         <motion.span

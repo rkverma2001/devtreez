@@ -119,3 +119,80 @@ body {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* ───────────── Art system: original illustrations and backdrops (src/components/art) ─────────────
+ * Every colour comes from these tokens so each piece has a dark and a light rendition. */
+:root {
+  --art-a: #22c55e;
+  --art-b: #22d3ee;
+  --art-c: #b5f23d;
+  --art-d: #818cf8;
+  --art-bg1: #0e1d17;
+  --art-bg2: #060b0a;
+  --art-panel: rgba(255, 255, 255, 0.055);
+  --art-panel-2: rgba(255, 255, 255, 0.1);
+  --art-line: rgba(255, 255, 255, 0.13);
+  --art-ink: rgba(255, 255, 255, 0.5);
+  --art-ink-soft: rgba(255, 255, 255, 0.18);
+  --art-glow: 0.55;
+  --aurora-1: rgba(34, 197, 94, 0.32);
+  --aurora-2: rgba(34, 211, 238, 0.22);
+  --aurora-3: rgba(129, 140, 248, 0.2);
+  --aurora-grid: rgba(255, 255, 255, 0.06);
+  --aurora-noise: 0.09;
+}
+:root[data-theme="light"] {
+  --art-a: #10b981;
+  --art-b: #0ea5e9;
+  --art-c: #84cc16;
+  --art-d: #6366f1;
+  --art-bg1: #f3faf7;
+  --art-bg2: #eef5fb;
+  --art-panel: rgba(255, 255, 255, 0.92);
+  --art-panel-2: rgba(255, 255, 255, 1);
+  --art-line: rgba(15, 23, 42, 0.1);
+  --art-ink: rgba(15, 23, 42, 0.42);
+  --art-ink-soft: rgba(15, 23, 42, 0.1);
+  --art-glow: 0.28;
+  --aurora-1: rgba(16, 185, 129, 0.13);
+  --aurora-2: rgba(14, 165, 233, 0.1);
+  --aurora-3: rgba(99, 102, 241, 0.08);
+  --aurora-grid: rgba(15, 23, 42, 0.05);
+  --aurora-noise: 0.035;
+}
+
+@keyframes art-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes art-float-alt { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
+@keyframes art-spin { to { transform: rotate(360deg); } }
+@keyframes art-pulse { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+@keyframes art-dash { to { stroke-dashoffset: -40; } }
+@keyframes art-grow { from { transform: scaleY(0.25); } to { transform: scaleY(1); } }
+@keyframes aurora-drift-1 { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(8%, 6%) scale(1.12); } }
+@keyframes aurora-drift-2 { 0%, 100% { transform: translate(0, 0) scale(1.05); } 50% { transform: translate(-10%, 4%) scale(0.95); } }
+@keyframes aurora-drift-3 { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(4%, -8%); } }
+
+.art svg { display: block; width: 100%; height: auto; }
+.art .float { animation: art-float 6s ease-in-out infinite; transform-box: fill-box; }
+.art .float-alt { animation: art-float-alt 7s ease-in-out infinite; transform-box: fill-box; }
+.art .spin { animation: art-spin 24s linear infinite; transform-box: fill-box; transform-origin: center; }
+.art .spin-rev { animation: art-spin 36s linear infinite reverse; transform-box: fill-box; transform-origin: center; }
+.art .pulse { animation: art-pulse 2.6s ease-in-out infinite; }
+.art .dash { stroke-dasharray: 4 6; animation: art-dash 2.4s linear infinite; }
+.art .grow { animation: art-grow 1.6s cubic-bezier(0.22, 1, 0.36, 1) both; transform-box: fill-box; transform-origin: bottom; }
+.art .glow { opacity: var(--art-glow); }
+
+.aurora-blob { position: absolute; border-radius: 9999px; filter: blur(80px); will-change: transform; }
+.aurora-grid {
+  position: absolute; inset: 0;
+  background-image: linear-gradient(var(--aurora-grid) 1px, transparent 1px), linear-gradient(90deg, var(--aurora-grid) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 75%);
+}
+.aurora-noise {
+  position: absolute; inset: 0; opacity: var(--aurora-noise); mix-blend-mode: overlay; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .art .float, .art .float-alt, .art .spin, .art .spin-rev, .art .pulse, .art .dash, .art .grow, .aurora-blob { animation: none !important; }
+}

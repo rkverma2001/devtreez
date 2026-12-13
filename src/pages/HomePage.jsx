@@ -13,6 +13,9 @@ import { industries } from "../data/industries";
 import { deliveryPrinciples, deliveryProcess, globalFaqs } from "../data/globalContent";
 import { featuredProjects } from "../data/siteContent";
 import { useTierOverrides } from "../lib/siteConfig";
+import ServiceArt from "../components/art/ServiceArt";
+import AgentFlow from "../components/art/AgentFlow";
+import Photo from "../components/ui/Photo";
 
 function MoreLink({ to, children }) {
   return (
@@ -49,11 +52,13 @@ export default function HomePage() {
             return (
               <li key={c.id}>
                 <Reveal delay={(i % 3) * 0.06} className="h-full">
-                  <div className="flex h-full flex-col rounded-3xl border border-white/10 bg-surface p-7">
-                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-brand/30 bg-brand/10">
-                      <Icon className="h-6 w-6 text-brand" aria-hidden="true" />
+                  <div className="group flex h-full flex-col overflow-hidden rounded-3xl border border-white/10 bg-surface transition-colors hover:border-brand/40">
+                    <ServiceArt category={c.id} className="aspect-[40/26] border-b border-white/10 transition-transform duration-700 group-hover:scale-[1.03]" />
+                    <div className="flex flex-1 flex-col p-7">
+                    <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-brand">
+                      <Icon className="h-4 w-4" aria-hidden="true" /> {String(i + 1).padStart(2, "0")}
                     </span>
-                    <h3 className="mt-5 font-display text-xl font-semibold">{c.name}</h3>
+                    <h3 className="mt-3 font-display text-xl font-semibold">{c.name}</h3>
                     <ul className="mt-3 flex-1 space-y-1.5">
                       {c.services.map((slug) => (
                         <li key={slug}>
@@ -66,6 +71,7 @@ export default function HomePage() {
                     <p className="mt-5 text-sm text-gray-400">
                       From <Price usd={from.basePrice} plus={from.plus} unit={from.unit} className="font-semibold text-gray-100" />
                     </p>
+                    </div>
                   </div>
                 </Reveal>
               </li>
@@ -97,6 +103,7 @@ export default function HomePage() {
             </div>
           </Reveal>
           <Reveal delay={0.1}>
+            <AgentFlow className="mb-5 overflow-hidden rounded-[28px] shadow-[0_30px_80px_-30px_rgba(34,197,94,0.35)] light:shadow-[0_30px_70px_-35px_rgba(15,23,42,0.25)]" />
             <div className="rounded-3xl border border-white/10 bg-surface p-7">
               <p className="text-sm font-semibold text-gray-200">Implementation and running costs, kept separate</p>
               <p className="mt-3 text-gray-300 leading-relaxed">
@@ -113,15 +120,21 @@ export default function HomePage() {
 
       {/* Process */}
       <Section id="process" eyebrow="How we work" title="Discover → Plan → Build → Launch → Support.">
-        <ol className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <ol className="relative grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <span aria-hidden="true" className="pointer-events-none absolute left-6 right-6 top-[3.1rem] hidden h-px bg-gradient-to-r from-brand/0 via-brand/60 to-aqua/0 lg:block" />
           {deliveryProcess.map((step, i) => {
             const Icon = step.icon;
             return (
               <li key={step.title}>
                 <Reveal delay={i * 0.06} className="h-full">
-                  <div className="h-full rounded-3xl border border-white/10 bg-surface p-6">
-                    <Icon className="text-brand" aria-hidden="true" />
-                    <h3 className="mt-3 font-display text-lg font-semibold">{step.title}</h3>
+                  <div className="relative h-full overflow-hidden rounded-3xl border border-white/10 bg-surface p-6">
+                    <span aria-hidden="true" className="pointer-events-none absolute -right-2 -top-5 select-none font-display text-[5.5rem] font-extrabold leading-none text-transparent bg-clip-text bg-gradient-to-b from-brand/25 to-transparent">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <span className="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-brand to-aqua text-on-brand shadow-[0_8px_30px_-8px_var(--color-brand)]">
+                      <Icon size={20} aria-hidden="true" />
+                    </span>
+                    <h3 className="relative mt-4 font-display text-lg font-semibold">{step.title}</h3>
                     <p className="mt-2 text-sm text-gray-300 leading-relaxed">{step.text}</p>
                   </div>
                 </Reveal>
@@ -168,10 +181,18 @@ export default function HomePage() {
             const Icon = ind.icon;
             return (
               <li key={ind.slug}>
-                <Link to={`/industries/${ind.slug}`} className="flex h-full flex-col gap-3 rounded-3xl border border-white/10 bg-surface p-6 hover:border-brand/50 transition-colors">
-                  <Icon className="text-brand" aria-hidden="true" />
-                  <span className="font-display text-lg font-semibold">{ind.name}</span>
-                  <span className="text-sm text-gray-400">{ind.summary}</span>
+                <Link to={`/industries/${ind.slug}`} className="group flex h-full flex-col overflow-hidden rounded-3xl border border-white/10 bg-surface hover:border-brand/50 transition-colors">
+                  <span className="relative block aspect-[4/3] overflow-hidden">
+                    <Photo name={ind.image} alt="" sizes="(min-width: 1024px) 300px, (min-width: 640px) 50vw, 100vw" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                    <span className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+                    <span className="absolute bottom-3 left-3 flex h-9 w-9 items-center justify-center rounded-xl bg-black/40 backdrop-blur-md ring-1 ring-white/20">
+                      <Icon size={18} className="text-[#4ade80]" aria-hidden="true" />
+                    </span>
+                  </span>
+                  <span className="flex flex-1 flex-col gap-2 p-5">
+                    <span className="font-display text-lg font-semibold">{ind.name}</span>
+                    <span className="text-sm text-gray-400">{ind.summary}</span>
+                  </span>
                 </Link>
               </li>
             );

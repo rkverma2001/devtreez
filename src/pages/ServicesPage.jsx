@@ -7,6 +7,7 @@ import ReviewCta from "../components/cta/ReviewCta";
 import { Price, PriceDisclosure } from "../components/currency/Price";
 import { getService, serviceCategories, tierList } from "../data/globalServices";
 import { useTierOverrides } from "../lib/siteConfig";
+import ServiceArt from "../components/art/ServiceArt";
 
 export default function ServicesPage() {
   const overrides = useTierOverrides();
@@ -35,6 +36,7 @@ export default function ServicesPage() {
                     <p className="mt-3 text-gray-300">
                       Starting from <Price usd={from.basePrice} plus={from.plus} unit={from.unit} className="font-semibold text-white" testId={`services-price-${c.id}`} />
                     </p>
+                    <ServiceArt category={c.id} className="mt-6 aspect-[40/26] overflow-hidden rounded-2xl border border-white/10" />
                   </div>
                   <ul className="space-y-3">
                     {c.services.map((slug) => {
