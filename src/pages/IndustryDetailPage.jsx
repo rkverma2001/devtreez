@@ -8,6 +8,7 @@ import { getIndustry, industries } from "../data/industries";
 import { getService } from "../data/globalServices";
 import { track } from "../lib/analytics";
 import NotFoundPage from "./NotFoundPage";
+import { midSentence } from "../lib/text";
 
 function List({ items, icon: Icon, tone }) {
   return (
@@ -111,7 +112,7 @@ export default function IndustryDetailPage() {
         </ul>
       </Section>
 
-      <ReviewCta title={`Talk to us about ${industry.name.toLowerCase()} software.`} location={`industry_${industry.slug}`} />
+      <ReviewCta title={`Talk to us about ${midSentence(industry.name)} software.`} location={`industry_${industry.slug}`} />
     </>
   );
 }

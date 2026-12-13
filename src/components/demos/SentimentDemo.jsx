@@ -55,7 +55,7 @@ export default function SentimentDemo() {
           <button
             key={p}
             onClick={() => setText(p)}
-            className="px-3 py-1.5 rounded-full border border-white/10 text-xs text-gray-300 hover:border-brand/50 hover:text-brand cursor-pointer"
+            className="inline-flex min-h-9 items-center px-3.5 py-2 rounded-full border border-white/10 text-xs text-gray-300 hover:border-brand/50 hover:text-brand cursor-pointer"
           >
             Example {i + 1}
           </button>

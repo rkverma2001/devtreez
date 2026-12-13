@@ -142,7 +142,7 @@ export default function SupportCopilotDemo() {
               <button
                 key={s}
                 onClick={() => send(s)}
-                className="shrink-0 px-3 py-1.5 rounded-full border border-white/10 text-xs text-gray-300 hover:border-brand/50 hover:text-brand transition-colors cursor-pointer"
+                className="shrink-0 inline-flex min-h-9 items-center px-3.5 py-2 rounded-full border border-white/10 text-xs text-gray-300 hover:border-brand/50 hover:text-brand transition-colors cursor-pointer"
               >
                 {s}
               </button>

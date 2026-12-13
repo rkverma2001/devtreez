@@ -51,7 +51,7 @@ export default function CommerceDemo() {
     <DemoFrame title="Personalised Storefront">
       <div className="flex items-center justify-between gap-3 mb-4">
         <p className="text-sm text-gray-400">Click products to browse. Recommendations update in real time.</p>
-        <button onClick={reset} className="shrink-0 inline-flex items-center gap-1.5 text-xs text-gray-400 hover:text-white cursor-pointer">
+        <button onClick={reset} className="shrink-0 inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/10 px-3 text-xs text-gray-400 hover:text-white cursor-pointer">
           <RotateCcw size={14} /> Reset
         </button>
       </div>

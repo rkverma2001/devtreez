@@ -119,7 +119,7 @@ export default function LearningDemo() {
                 <Lightbulb size={16} /> {question.hint}
               </p>
             ) : (
-              <button onClick={() => setShowHint(true)} className="mx-auto flex items-center gap-2 text-sm text-gray-400 hover:text-volt cursor-pointer">
+              <button onClick={() => setShowHint(true)} className="mx-auto flex min-h-11 items-center gap-2 px-3 text-sm text-gray-400 hover:text-volt cursor-pointer">
                 <Lightbulb size={16} /> Ask the AI tutor for a hint
               </button>
             )}

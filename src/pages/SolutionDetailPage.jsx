@@ -12,6 +12,7 @@ import { getSolution, solutions } from "../data/solutions";
 import { projects } from "../data/siteContent";
 import { track } from "../lib/analytics";
 import NotFoundPage from "./NotFoundPage";
+import { midSentence } from "../lib/text";
 
 function List({ items, icon: Icon = Check, tone = "text-brand" }) {
   return (
@@ -143,7 +144,7 @@ export default function SolutionDetailPage() {
         </Section>
       )}
 
-      <Section id="faq" eyebrow="FAQ" title={`Questions about ${solution.shortName.toLowerCase()}.`} width="max-w-4xl">
+      <Section id="faq" eyebrow="FAQ" title={`Questions about ${midSentence(solution.shortName)}.`} width="max-w-4xl">
         <Accordion items={solution.faqs.map((f) => ({ id: f.q, title: f.q, content: f.a }))} />
       </Section>
 

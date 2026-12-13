@@ -14,6 +14,7 @@ import { useTierOverrides } from "../lib/siteConfig";
 import ServiceArt from "../components/art/ServiceArt";
 import { track } from "../lib/analytics";
 import NotFoundPage from "./NotFoundPage";
+import { midSentence } from "../lib/text";
 
 export default function ServiceDetailPage() {
   const { slug } = useParams();
@@ -64,7 +65,7 @@ export default function ServiceDetailPage() {
         </nav>
       </div>
 
-      <Section id="problems" eyebrow="Sound familiar?" title={`Problems ${service.name.toLowerCase()} solves.`}>
+      <Section id="problems" eyebrow="Sound familiar?" title={`Problems ${midSentence(service.name)} solves.`}>
         <ul className="grid sm:grid-cols-2 gap-4">
           {service.problems.map((p) => (
             <li key={p} className="flex gap-3 rounded-2xl border border-white/10 bg-surface p-5 text-gray-200">
@@ -141,7 +142,7 @@ export default function ServiceDetailPage() {
         </Section>
       )}
 
-      <Section id="faq" eyebrow="FAQ" title={`Questions about ${service.name.toLowerCase()}.`} width="max-w-4xl">
+      <Section id="faq" eyebrow="FAQ" title={`Questions about ${midSentence(service.name)}.`} width="max-w-4xl">
         <Accordion items={service.faqs.map((f) => ({ id: f.q, title: f.q, content: f.a }))} />
       </Section>
 

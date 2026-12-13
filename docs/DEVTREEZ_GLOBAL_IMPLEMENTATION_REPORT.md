@@ -74,11 +74,11 @@ The USD subscription prices from the previous commit ($99/$199/$399/$599 per mon
   - Public read, because prices are public.
   - Admin-only create and update, validated per field: known tier ids only, prices from 1 to 1,000,000, INR plan text such as `₹4,999`, and currency codes from the supported list.
 - Every other path is denied.
-- Admin means a signed-in user with a **verified** email in `['hello@devtreez.com']`.
+- Admin means a signed-in user with a **verified** email: either `hello@devtreez.com` or an owner account listed by its Firebase user ID (personal emails are kept out of the public repo).
 
 **Console steps needed before the admin page works**
-1. Firebase console → Authentication → enable the **Google** provider.
-2. Add `www.devtreez.com` and `devtreez.com` to Authentication → Settings → Authorized domains.
+1. ~~Enable the Google provider~~ done 13 Dec 2026.
+2. ~~Authorize `www.devtreez.com` and `devtreez.com`~~ done 13 Dec 2026.
 3. Optionally create `config/site` from `/admin`. The site uses the built-in prices until it exists.
 
 **Rules are not compiled or tested locally.** The emulator needs Java, which isn't installed. `firebase deploy --only firestore:rules` compiles them and refuses to deploy if there's an error, so a typo can't go live. It's still worth one manual test after deploying: submit a lead from the live site and change its status in `/admin`.

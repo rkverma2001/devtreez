@@ -111,21 +111,21 @@ export default function PricingPage() {
           Monthly business-systems plans for SMEs in India, billed in INR (excluding GST). These plans are not converted to other currencies.
         </p>
         <div className="mt-6 overflow-x-auto rounded-3xl border border-white/10">
-          <table className="w-full min-w-[520px] text-left text-sm sm:text-base" data-testid="india-plans-table">
+          <table className="w-full text-left text-sm sm:text-base" data-testid="india-plans-table">
             <caption className="sr-only">Devtreez India plans in INR</caption>
             <thead className="bg-white/[0.04] text-gray-400">
               <tr>
-                <th scope="col" className="px-5 py-3 font-semibold">Plan</th>
-                <th scope="col" className="px-5 py-3 font-semibold">Monthly</th>
-                <th scope="col" className="px-5 py-3 font-semibold">Annual (12 for 10)</th>
+                <th scope="col" className="px-3 sm:px-5 py-3 font-semibold">Plan</th>
+                <th scope="col" className="px-3 sm:px-5 py-3 font-semibold">Monthly</th>
+                <th scope="col" className="px-3 sm:px-5 py-3 font-semibold">Annual <span className="block text-xs font-normal sm:inline sm:text-sm">(12 for 10)</span></th>
               </tr>
             </thead>
             <tbody>
               {indiaPlans.map((p) => (
                 <tr key={p.id} className="border-t border-white/5">
-                  <th scope="row" className="px-5 py-4 font-semibold">{p.name}</th>
-                  <td className="px-5 py-4 tabular-nums" data-testid={`india-monthly-${p.id}`}>{planPrice(p, "monthly").amount}</td>
-                  <td className="px-5 py-4 tabular-nums">{planPrice(p, "annual").amount ?? planPrice(p, "annual").note}</td>
+                  <th scope="row" className="px-3 sm:px-5 py-4 font-semibold">{p.name}</th>
+                  <td className="px-3 sm:px-5 py-4 tabular-nums" data-testid={`india-monthly-${p.id}`}>{planPrice(p, "monthly").amount}</td>
+                  <td className="px-3 sm:px-5 py-4 tabular-nums">{planPrice(p, "annual").amount ?? planPrice(p, "annual").note}</td>
                 </tr>
               ))}
             </tbody>

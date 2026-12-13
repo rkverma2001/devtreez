@@ -7,14 +7,17 @@ rules_version = '2';
 //                  and every value is validated here (server-side).
 //  - everything else is closed.
 // Admins are signed in with Firebase Authentication (Google) using an email on ADMIN_EMAILS.
-// To change admins, edit isAdmin() and redeploy the rules.
+// To change admins, edit isAdmin() and redeploy the rules (firebase deploy --only firestore:rules).
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // Admins: the company mailbox (verified email) or an owner account listed by Firebase user ID.
+    // UIDs are used for personal accounts so no personal email address is stored in this public repo.
     function isAdmin() {
       return request.auth != null
         && request.auth.token.email_verified == true
-        && request.auth.token.email in ['hello@devtreez.com'];
+        && (request.auth.token.email in ['hello@devtreez.com']
+            || request.auth.uid in ['UnXqOSeGKmXLElu9ig6dF2a4Hyd2']);
     }
 
     function optString(data, key, maxLen) {

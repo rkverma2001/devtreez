@@ -7,6 +7,7 @@ import Photo from "../components/ui/Photo";
 import ReviewCta from "../components/cta/ReviewCta";
 import { SharedScopeStatement } from "../components/pricing/PlanCards";
 import { solutions } from "../data/solutions";
+import { midSentence } from "../lib/text";
 
 export default function SolutionsPage() {
   return (
@@ -41,7 +42,7 @@ export default function SolutionsPage() {
                       <h2 className="font-display text-2xl font-semibold">{s.name}</h2>
                       <p className="mt-3 flex-1 text-gray-300 leading-relaxed">{s.outcome}</p>
                       <span className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-brand">
-                        Explore {s.shortName.toLowerCase()} <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                        Explore {midSentence(s.shortName)} <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" aria-hidden="true" />
                       </span>
                     </div>
                   </Link>
