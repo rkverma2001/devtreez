@@ -5,13 +5,14 @@ import { services, tiers } from "../data/globalServices";
 import { industries } from "../data/industries";
 import { activeSocialLinks } from "../data/social";
 import { globalFaqs, pricingFaqs } from "../data/globalContent";
+import { guides } from "../data/guides";
 
 export const SITE_URL = "https://www.devtreez.com";
 export const SITE_NAME = "Devtreez";
 const OG_IMAGE = `${SITE_URL}/images/og-image.png`;
 
 // Date of the last content change, used as <lastmod> in the sitemap. Update when a page changes.
-const UPDATED = "2026-12-13";
+const UPDATED = "2026-12-14";
 const INDIA_UPDATED = "2026-12-13";
 
 const ORG_ID = `${SITE_URL}/#organization`;
@@ -167,6 +168,12 @@ const pages = {
       "Book a free 20–30 minute video consultation about your website, app, software or AI automation project, scheduled in your time zone.",
     crumbs: [["Book a consultation", "/book-consultation"]],
   },
+  "/guides": {
+    title: "Buyer Guides: Custom Software & AI Automation Costs | Devtreez",
+    description:
+      "Plain-language guides to what custom CRMs and AI automation cost, what drives the price and when an off-the-shelf tool is the better choice.",
+    crumbs: [["Guides", "/guides"]],
+  },
   "/india": {
     title: "Devtreez India: Managed Business Systems for Indian SMEs",
     description:
@@ -267,6 +274,32 @@ for (const s of solutions) {
         areaServed: { "@type": "Country", name: "India" },
       },
       faqPage(s.faqs),
+    ],
+  };
+}
+
+for (const g of guides) {
+  const url = `${SITE_URL}/guides/${g.slug}`;
+  pages[`/guides/${g.slug}`] = {
+    title: g.metaTitle,
+    description: g.metaDescription,
+    crumbs: [
+      ["Guides", "/guides"],
+      [g.title, `/guides/${g.slug}`],
+    ],
+    schema: [
+      {
+        "@type": "Article",
+        headline: g.title,
+        description: g.metaDescription,
+        url,
+        mainEntityOfPage: url,
+        inLanguage: "en",
+        dateModified: UPDATED,
+        author: { "@id": ORG_ID },
+        publisher: { "@id": ORG_ID },
+      },
+      faqPage(g.faqs),
     ],
   };
 }
@@ -381,6 +414,7 @@ export function buildLlmsTxt({ full = false } = {}) {
     "## Key pages",
     `- [Pricing](${SITE_URL}/pricing): starting prices for every service, viewable in 12 currencies`,
     `- [Work and demos](${SITE_URL}/work): interactive concept demonstrations (not client projects)`,
+    ...guides.map((g) => `- [${g.title}](${SITE_URL}/guides/${g.slug}): ${g.metaDescription}`),
     `- [About](${SITE_URL}/about)`,
     `- [Devtreez India](${SITE_URL}/india) and [India plans](${SITE_URL}/india/plans): monthly plans in INR`,
     `- [Contact](${SITE_URL}/contact)`,

@@ -43,3 +43,14 @@ export const pricingFaqs = [
   { q: "Do you offer monthly plans for Indian businesses?", a: "Yes. Devtreez India offers monthly business-systems plans in INR for Indian SMEs. See the India plans on this page." },
   { q: "Can you work within a fixed budget?", a: "Often, yes. Tell us your budget in the consultation and we’ll suggest what can be delivered within it, or a phased approach." },
 ];
+
+// Commitments shown on every global service page. Each one restates terms already in the FAQs and
+// proposals above; nothing here is a new promise.
+export const workingTerms = [
+  { title: "Written price before work starts", text: "A proposal with scope, milestones, price, timeline and exclusions. Changes are agreed in writing first." },
+  { title: "Pay in milestones", text: "Usually a deposit, mid-project and on delivery, with a demo at each milestone so you see progress before you pay the next stage." },
+  { title: "You own the code and data", text: "Ownership of code, designs and data is written into the agreement and transfers as milestones are paid. Accounts are set up in your name wherever possible." },
+  { title: "Reply within one business day", text: "Every enquiry gets a reply from the team within one business day, and calls are scheduled in your time zone." },
+  { title: "Confidentiality on request", text: "We’re happy to sign a mutual NDA before you share sensitive project details." },
+  { title: "Running costs listed upfront", text: "Hosting, licences, AI usage and messaging fees are listed in your quotation and billed by the providers." },
+];

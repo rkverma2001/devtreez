@@ -5,6 +5,7 @@ import { solutions } from "../data/solutions";
 import { CONCEPT_LABEL, FEATURED_PROJECT_SLUGS, projects } from "../data/siteContent";
 import { legacyRedirects } from "../data/redirects";
 import { services } from "../data/globalServices";
+import { guides } from "../data/guides";
 import { industries } from "../data/industries";
 
 const h1 = async () => await screen.findAllByRole("heading", { level: 1 }, { timeout: 5000 });
@@ -41,6 +42,13 @@ describe("routes", () => {
 
   it.each(services.map((s) => [s.slug, s.h1]))("/services/%s renders its landing page", async (slug, expected) => {
     renderApp(`/services/${slug}`);
+    const [heading] = await h1();
+    expect(text(heading)).toBe(expected);
+    expect(screen.getAllByTestId(/^tier-/).length).toBeGreaterThan(0);
+  });
+
+  it.each(guides.map((g) => [g.slug, g.title]))("/guides/%s renders its guide with live tier prices", async (slug, expected) => {
+    renderApp(`/guides/${slug}`);
     const [heading] = await h1();
     expect(text(heading)).toBe(expected);
     expect(screen.getAllByTestId(/^tier-/).length).toBeGreaterThan(0);

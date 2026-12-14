@@ -13,6 +13,7 @@ const groups = [
       ["/about", "About"],
       ["/industries", "Industries"],
       ["/work", "Work & demos"],
+      ["/guides", "Buyer guides"],
       ["/technology-lab", "Technology lab"],
       ["/contact", "Contact"],
       [PRIMARY_CTA.to, "Book a free consultation"],

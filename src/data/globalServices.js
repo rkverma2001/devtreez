@@ -41,7 +41,7 @@ export const services = [
     icon: Globe,
     name: "Website Development",
     h1: "Website development that turns visitors into enquiries.",
-    intro: "Fast, accessible websites for businesses in the US, UK, Canada, Australia, the UAE, India and beyond: designed around what your buyers need to see, built to load quickly and easy for your team to update.",
+    intro: "Fast, accessible websites for businesses in the US, UK, Canada, Australia, Singapore, the UAE and beyond: designed around what your buyers need to see, built to load quickly and easy for your team to update.",
     problems: ["An outdated site that doesn’t reflect what you do now", "Slow pages that lose mobile visitors", "Enquiries that go nowhere or into an unread inbox", "Every small change needs a developer"],
     deliverables: ["Business and corporate websites", "Landing pages for campaigns", "Website redesigns and migrations", "Payment and booking integrations", "Custom dashboards and client areas", "Website maintenance plans"],
     tech: ["React", "Next.js", "Tailwind CSS", "Headless CMS", "Firebase", "Vercel / Cloudflare"],

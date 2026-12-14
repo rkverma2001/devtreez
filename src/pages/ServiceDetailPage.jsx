@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, Check, CircleAlert, Cpu } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Check, CircleAlert, Cpu, ShieldCheck } from "lucide-react";
 import PageHero from "../components/ui/PageHero";
 import Section from "../components/ui/Section";
 import Reveal from "../components/ui/Reveal";
@@ -10,6 +10,8 @@ import TierCard from "../components/pricing/TierCard";
 import { PriceDisclosure } from "../components/currency/Price";
 import { getCategory, getService, tierList } from "../data/globalServices";
 import { projects } from "../data/siteContent";
+import { workingTerms } from "../data/globalContent";
+import { guidesForService } from "../data/guides";
 import { useTierOverrides } from "../lib/siteConfig";
 import ServiceArt from "../components/art/ServiceArt";
 import { track } from "../lib/analytics";
@@ -29,6 +31,7 @@ export default function ServiceDetailPage() {
   const category = getCategory(service.category);
   const tiers = tierList(service.tiers, overrides);
   const demos = projects.filter((p) => p.service === service.slug);
+  const serviceGuides = guidesForService(service.slug);
 
   return (
     <>
@@ -120,6 +123,34 @@ export default function ServiceDetailPage() {
             ))}
           </ul>
         </div>
+        {serviceGuides.length > 0 && (
+          <ul className="mt-4 space-y-2">
+            {serviceGuides.map((g) => (
+              <li key={g.slug}>
+                <Link
+                  to={`/guides/${g.slug}`}
+                  onClick={() => track("guide_open", { guide: g.slug, location: service.slug })}
+                  className="inline-flex min-h-11 items-center gap-2 text-brand hover:underline"
+                >
+                  <BookOpen size={18} aria-hidden="true" /> Guide: {g.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Section>
+
+      <Section id="terms" eyebrow="How we work with you" title="Clear terms before you commit.">
+        <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {workingTerms.map((t) => (
+            <li key={t.title} className="rounded-2xl border border-white/10 bg-surface p-5">
+              <h3 className="flex items-center gap-2 font-semibold">
+                <ShieldCheck size={18} className="shrink-0 text-brand" aria-hidden="true" /> {t.title}
+              </h3>
+              <p className="mt-2 text-sm text-gray-300">{t.text}</p>
+            </li>
+          ))}
+        </ul>
       </Section>
 
       {demos.length > 0 && (

@@ -17,6 +17,8 @@ const TechnologyLabPage = lazy(() => import("./pages/TechnologyLabPage"));
 const AboutPage = lazy(() => import("./pages/AboutPage"));
 const ContactPage = lazy(() => import("./pages/ContactPage"));
 const BookConsultationPage = lazy(() => import("./pages/BookConsultationPage"));
+const GuidesPage = lazy(() => import("./pages/GuidesPage"));
+const GuidePage = lazy(() => import("./pages/GuidePage"));
 // Devtreez India
 const IndiaHomePage = lazy(() => import("./pages/IndiaHomePage"));
 const IndiaPlansPage = lazy(() => import("./pages/IndiaPlansPage"));
@@ -47,6 +49,8 @@ const App = () => {
         <Route path="about" element={<AboutPage />} />
         <Route path="contact" element={<ContactPage />} />
         <Route path="book-consultation" element={<BookConsultationPage />} />
+        <Route path="guides" element={<GuidesPage />} />
+        <Route path="guides/:slug" element={<GuidePage />} />
 
         <Route path="india" element={<IndiaHomePage />} />
         <Route path="india/plans" element={<IndiaPlansPage />} />

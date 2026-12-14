@@ -10,6 +10,7 @@ import { track } from "../lib/analytics";
 const covers = [
   "Your goals, users and what success looks like",
   "Options and a suggested approach, including simpler ones",
+  "For automation: the 2–3 workflows most worth automating first",
   "Realistic cost ranges and timelines",
   "Next steps: a written proposal if it makes sense",
 ];
